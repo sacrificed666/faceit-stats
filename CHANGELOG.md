@@ -4,6 +4,8 @@ All notable changes to FACEIT Stats are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
 ### Changed
 
 - 🧭 Empty states offer a way forward (NN/g): a section with no matches in the range offers the last 100 matches, and a match history the filters empty offers **Reset filters**.
@@ -67,5 +69,6 @@ The first release.
 - 🪝 Git hooks and CI checks for formatting, one-line comments, em and en dashes, Conventional Commits and pull request titles.
 - 🛠️ A Makefile with a coloured, grouped `make help`: setup that creates `.env` from `.env.example`, the dev server, checks, end-to-end tests, every Docker environment and a sync of the files the three apps share.
 
-[Unreleased]: https://github.com/sacrificed666/faceit-stats/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/sacrificed666/faceit-stats/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/sacrificed666/faceit-stats/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sacrificed666/faceit-stats/releases/tag/v1.0.0
