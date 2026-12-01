@@ -14,6 +14,12 @@
   width: 11rem;
 }
 
+// The kind of match reads longer, such as "Close, 3 rounds or fewer"
+.kind {
+  width: 15.5rem;
+  max-width: 100%;
+}
+
 // The picture of the map filter when every map is shown
 .allMaps {
   display: inline-flex;
@@ -160,4 +166,17 @@
 
   background-color: var(--accent-soft);
   color: var(--accent-text);
+}
+
+// How many of the range's matches the filters leave
+.shown {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+
+  @include text(xs);
+}
+
+// The way back to every match when the filters leave none
+.reset {
+  @include pill-outline;
 }

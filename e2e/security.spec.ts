@@ -7,6 +7,7 @@ test("runs without console errors or policy violations", async ({ page }) => {
   await page.goto("/en");
   await option(page, "Last 30 days").check();
   await page.getByRole("button", { name: "Settings" }).click();
+  await page.locator("summary", { hasText: "English" }).click();
   await expect(page.locator('img[src="/flags/CZ"]')).toBeVisible();
   // Safari reports requests that a navigation cancels as errors
   await page.waitForLoadState("networkidle");

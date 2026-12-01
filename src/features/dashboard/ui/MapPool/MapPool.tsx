@@ -6,6 +6,7 @@ import { mapCells, mapColumns, type PlayerView } from "@/features/squad/model/sq
 import { summarize, type Summary } from "@/features/squad/model/stats";
 import MapThumb from "@/features/squad/ui/MapThumb/MapThumb";
 import PlayerName from "@/features/squad/ui/PlayerName/PlayerName";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import type { MessageKey, Translate } from "@/shared/i18n/translate";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { cx } from "@/shared/lib/cx";
@@ -16,7 +17,7 @@ import SegmentedControl from "@/shared/ui/SegmentedControl/SegmentedControl";
 
 import styles from "./MapPool.module.scss";
 
-type HeatMetric = "winRate" | "kd" | "matches";
+type HeatMetric = "winRate" | "kd" | "rating" | "adr" | "matches";
 
 const FULL_CONFIDENCE = 5;
 
@@ -26,7 +27,28 @@ interface HeatDefinition {
   format: (format: Formatter, summary: Summary) => string;
   tone: (summary: Summary, busiest: number) => { pole: "positive" | "negative" | "data"; strength: number };
   legend: (format: Formatter, t: Translate) => [string, string];
+  // The even mark the description names, for the metrics that have one
+  even?: (format: Formatter) => string;
 }
+
+// A metric around an even mark: green above, red below, full a reach away
+const centred = (
+  pick: (summary: Summary) => number,
+  even: number,
+  reach: number,
+  show: (format: Formatter, value: number) => string,
+): Pick<HeatDefinition, "format" | "tone" | "legend" | "even"> => ({
+  format: (format, summary) => show(format, pick(summary)),
+  tone: (summary) => ({
+    pole: pick(summary) >= even ? "positive" : "negative",
+    strength: Math.min(Math.abs(pick(summary) - even) / reach, 1) * confidence(summary),
+  }),
+  legend: (format, t) => [
+    t("maps.below", { value: show(format, even) }),
+    t("maps.above", { value: show(format, even) }),
+  ],
+  even: (format) => show(format, even),
+});
 
 // Cells with fewer than five matches are paler, as their numbers say less
 const confidence = (summary: Summary): number => Math.min(summary.matches / FULL_CONFIDENCE, 1);
@@ -44,19 +66,37 @@ const HEAT: Record<HeatMetric, HeatDefinition> = {
       t("maps.below", { value: format.percent(50, 0) }),
       t("maps.above", { value: format.percent(50, 0) }),
     ],
+    even: (format) => format.percent(50, 0),
   },
   kd: {
     label: "metric.kd",
     describe: "maps.kd.describe",
-    format: (format, summary) => format.decimal(summary.kd, 2),
-    tone: (summary) => ({
-      pole: summary.kd >= 1 ? "positive" : "negative",
-      strength: Math.min(Math.abs(summary.kd - 1) / 0.6, 1) * confidence(summary),
-    }),
-    legend: (format, t) => [
-      t("maps.below", { value: format.decimal(1, 2) }),
-      t("maps.above", { value: format.decimal(1, 2) }),
-    ],
+    ...centred(
+      (summary) => summary.kd,
+      1,
+      0.6,
+      (format, value) => format.decimal(value, 2),
+    ),
+  },
+  rating: {
+    label: "metric.rating",
+    describe: "maps.rating.describe",
+    ...centred(
+      (summary) => summary.rating,
+      1,
+      0.35,
+      (format, value) => format.decimal(value, 2),
+    ),
+  },
+  adr: {
+    label: "metric.adr",
+    describe: "maps.adr.describe",
+    ...centred(
+      (summary) => summary.adr,
+      80,
+      25,
+      (format, value) => format.integer(value),
+    ),
   },
   matches: {
     label: "metric.matches",
@@ -73,7 +113,7 @@ const POLES = {
   data: "var(--data)",
 } as const;
 
-const HEAT_KEYS: readonly HeatMetric[] = ["winRate", "kd", "matches"];
+const HEAT_KEYS: readonly HeatMetric[] = ["winRate", "kd", "rating", "adr", "matches"];
 
 interface MapPoolProps {
   views: readonly PlayerView[];
@@ -109,16 +149,14 @@ const MapPool = ({ views }: MapPoolProps) => {
     <Section
       id="maps"
       title={t("maps.title")}
-      description={t(definition.describe, {
-        value: metric === "kd" ? format.decimal(1, 2) : format.percent(50, 0),
-      })}
+      description={t(definition.describe, { value: definition.even?.(format) ?? "" })}
       actions={
         <SegmentedControl hideLabel label={t("maps.metric")} options={options} value={metric} onChange={setMetric} />
       }
     >
       {columns.length === 0 ? (
         <div className={styles.panel}>
-          <EmptyState icon="map" title={t("empty.range")} />
+          <EmptyState icon="map" title={t("empty.range")} action={<WiderRange />} />
         </div>
       ) : (
         <div className={styles.pool}>
@@ -132,7 +170,7 @@ const MapPool = ({ views }: MapPoolProps) => {
                   </th>
                   {columns.map((column) => (
                     <th key={column.map} scope="col" className={styles.mapHead}>
-                      <span className={styles.mapLabel}>
+                      <span className={styles.mapLabel} translate="no">
                         <MapThumb map={column.map} size="md" />
                         {column.name}
                       </span>

@@ -36,25 +36,35 @@
   gap: 0.625rem;
 }
 
+// Every bar runs along a faint rail, so short bars still show the full length
 .track {
   position: relative;
   flex: 1;
   min-width: 0;
   height: 1.5rem;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0.125rem 0;
+    border-radius: 4px;
+    background-color: var(--inset);
+  }
 }
 
-// The bar grows in, then glides to its new length when the metric changes
+// The bar grows in, then glides to its new length when the metric changes; a rounded
+// clip cuts it to length, so the change never moves the layout
 .bar {
   position: absolute;
   inset-block: 0.125rem;
-  left: 0;
-  width: var(--bar);
-  border-radius: 0 4px 4px 0;
+  inset-inline: 0;
+  border-radius: 4px;
   background-color: var(--data);
-  transition: width 500ms var(--ease-out);
+  clip-path: inset(0 calc(100% - var(--bar)) 0 0 round 4px);
+  transition: clip-path 500ms var(--ease-out);
 
   @starting-style {
-    width: 0;
+    clip-path: inset(0 100% 0 0 round 4px);
   }
 }
 

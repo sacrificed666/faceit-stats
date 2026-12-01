@@ -63,6 +63,10 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
+  // A tap acts at once, with no double-tap zoom delay
+  touch-action: manipulation;
+  // Focus and section jumps stop clear of the range toolbar stuck at the top
+  scroll-padding-block-start: 5rem;
 }
 
 // The page background with a soft glow at the top
@@ -294,4 +298,13 @@ html[data-pending] [data-query-scope] {
     animation: none !important;
     transition: none !important;
   }
+}
+
+// Headings break into even lines, and paragraphs keep their last word company
+:where(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+:where(p, li, dd, figcaption, blockquote) {
+  text-wrap: pretty;
 }

@@ -26,6 +26,14 @@ interface ComparePageProps {
   mapImages: Readonly<Record<string, string>>;
 }
 
+// The first share of a record as a bar with a line at half, like the duos
+const ShareBar = ({ part, whole }: { part: number; whole: number }) =>
+  whole > 0 ? (
+    <span aria-hidden="true" className={styles.track}>
+      <span className={styles.share} style={{ inlineSize: `${((part / whole) * 100).toFixed(1)}%` }} />
+    </span>
+  ) : null;
+
 // Two players side by side, picked in the address so the page can be shared
 const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
   const { t, format } = useI18n();
@@ -122,6 +130,7 @@ const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
                       record: `${rival.together.wins}-${rival.together.matches - rival.together.wins}`,
                     })
                   : t("compare.never")}
+                <ShareBar part={rival.together.wins} whole={rival.together.matches} />
               </dd>
             </div>
             <div className={cx(styles.fact, styles.factEnd)}>
@@ -135,6 +144,7 @@ const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
                       secondWins: rival.against.secondWins,
                     })
                   : t("compare.never")}
+                <ShareBar part={rival.against.firstWins} whole={rival.against.firstWins + rival.against.secondWins} />
               </dd>
             </div>
           </dl>

@@ -6,6 +6,7 @@ import { formatMetric, METRICS, METRIC_KEYS, type MetricKey } from "@/features/s
 import { active, metricRanks, squadAverage, type PlayerView } from "@/features/squad/model/squad";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import PlayerName from "@/features/squad/ui/PlayerName/PlayerName";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useI18n } from "@/shared/i18n/useI18n";
 import BarList from "@/shared/ui/BarList/BarList";
 import EmptyState from "@/shared/ui/EmptyState/EmptyState";
@@ -68,7 +69,7 @@ const Rankings = ({ views }: RankingsProps) => {
             }}
           />
         ) : (
-          <EmptyState title={t("empty.range")} />
+          <EmptyState title={t("empty.range")} action={<WiderRange />} />
         )}
       </div>
     </Section>

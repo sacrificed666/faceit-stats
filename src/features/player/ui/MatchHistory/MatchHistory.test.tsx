@@ -26,6 +26,9 @@ const firstCells = () =>
     .slice(1)
     .map((row) => within(row).getAllByRole("cell")[1]?.textContent);
 
+// The kills of every row, the first part of its K-D-A
+const kills = () => firstCells().map((cell) => cell?.split("-")[0]);
+
 describe("MatchHistory", () => {
   it("shows aces, 4K and 3K rounds as badges", () => {
     renderWithI18n(<MatchHistory view={viewPlayer(player, "20", NOW)} squad={new Map()} mates={new Map()} />);
@@ -51,5 +54,38 @@ describe("MatchHistory", () => {
     expect(firstCells()).toEqual(["12-15-4"]);
     await user.selectOptions(screen.getByRole("combobox", { name: "Map" }), "de_nuke");
     expect(screen.getByText("No matches match these filters")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Reset filters" }));
+    expect(firstCells()).toHaveLength(3);
+    expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
+  });
+
+  it("narrows to the kind of match: with the squad, close, overtime, multi-kills and best games", async () => {
+    const user = userEvent.setup();
+    const busy = makePlayer({
+      nickname: "anna",
+      matches: [
+        makeMatch({ id: "duo", kills: 20, rating: 1.3, teamScore: 13, opponentScore: 11, rounds: 24 }),
+        makeMatch({ id: "long", kills: 25, rating: 1.0, teamScore: 16, opponentScore: 14, rounds: 30 }),
+        makeMatch({ id: "stomp", kills: 9, rating: 0.8, teamScore: 13, opponentScore: 3, rounds: 16, tripleKills: 1 }),
+      ],
+    });
+    renderWithI18n(
+      <MatchHistory view={viewPlayer(busy, "20", NOW)} squad={new Map()} mates={new Map([["duo", ["bohdan"]]])} />,
+    );
+    const kind = screen.getByRole("combobox", { name: "Matches" });
+    await user.selectOptions(kind, "squad");
+    expect(kills()).toEqual(["20"]);
+    expect(screen.getByText("1 of 3")).toBeInTheDocument();
+    await user.selectOptions(kind, "solo");
+    expect(kills()).toEqual(expect.arrayContaining(["25", "9"]));
+    await user.selectOptions(kind, "close");
+    expect(kills()).toEqual(expect.arrayContaining(["20", "25"]));
+    await user.selectOptions(kind, "overtime");
+    expect(kills()).toEqual(["25"]);
+    await user.selectOptions(kind, "multi");
+    expect(kills()).toEqual(["9"]);
+    await user.selectOptions(kind, "carried");
+    expect(kills()).toEqual(["20"]);
+    expect(screen.getByRole("option", { name: "Best games, rating 1.20+" })).toBeInTheDocument();
   });
 });

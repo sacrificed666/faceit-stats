@@ -41,6 +41,7 @@ test("switches the theme and remembers it", async ({ page }) => {
 test("switches the language and keeps the filters", async ({ page }) => {
   await page.goto("/en?range=30d");
   await openSettings(page);
+  await page.locator("summary", { hasText: "English" }).click();
   await page.getByRole("link", { name: "Deutsch" }).click();
   await expect(page).toHaveURL(/\/de\?range=30d$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "de");

@@ -85,6 +85,7 @@ export const it: Messages = {
   "section.shared": "In comune",
 
   "empty.range": "Nessuna partita in questo periodo",
+  "empty.wider": "Mostra le ultime {count} partite",
 
   "overview.title": "Panoramica",
   "overview.averageElo": "ELO medio",
@@ -202,6 +203,10 @@ export const it: Messages = {
     "Percentuale di vittorie per mappa. Il verde è sopra {value}, il rosso sotto, il grigio in parità. Le celle con meno di cinque partite sono più chiare.",
   "maps.kd.describe":
     "K/D medio per mappa. Il verde è sopra {value}, il rosso sotto. Le celle con meno di cinque partite sono più chiare.",
+  "maps.rating.describe":
+    "Rating medio per mappa. Verde sopra {value}, rosso sotto. Le celle con meno di cinque partite sono più chiare.",
+  "maps.adr.describe":
+    "Danno medio per round su ogni mappa. Verde sopra {value}, rosso sotto. Le celle con meno di cinque partite sono più chiare.",
   "maps.matches.describe": "Quanto spesso ogni giocatore gioca ogni mappa. Più scuro significa più partite.",
   "maps.below": "Sotto {value}",
   "maps.above": "Sopra {value}",
@@ -298,7 +303,17 @@ export const it: Messages = {
   "history.all": "Tutte",
   "history.wins": "Vittorie",
   "history.losses": "Sconfitte",
+  "history.kind": "Partite",
+  "history.kind.all": "Tutte le partite",
+  "history.kind.squad": "Con la squadra",
+  "history.kind.solo": "Senza la squadra",
+  "history.kind.close": "Combattute, 3 round o meno",
+  "history.kind.overtime": "Supplementari",
+  "history.kind.multi": "Con un 3K o più",
+  "history.kind.carried": "Migliori, rating {rating}+",
+  "history.shown": "{shown} di {total}",
   "history.empty": "Nessuna partita corrisponde a questi filtri",
+  "history.reset": "Azzera i filtri",
   "history.caption": "Cronologia delle partite di {player}, {matches}",
   "history.date": "Data",
   "history.kda": "K-D-A",

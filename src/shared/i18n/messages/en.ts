@@ -83,6 +83,7 @@ export const en = {
   "section.shared": "Shared",
 
   "empty.range": "No matches in this range",
+  "empty.wider": "Show the last {count} matches",
 
   "overview.title": "Overview",
   "overview.averageElo": "Average ELO",
@@ -154,8 +155,8 @@ export const en = {
 
   "leaderboard.title": "Leaderboard",
   "leaderboard.description.matches": {
-    one: "Averages over each player's last match. Select a column to sort; medals mark the top three.",
-    other: "Averages over each player's last {count} matches. Select a column to sort; medals mark the top three.",
+    one: "Averages over each player’s last match. Select a column to sort; medals mark the top three.",
+    other: "Averages over each player’s last {count} matches. Select a column to sort; medals mark the top three.",
   },
   "leaderboard.description.days": {
     one: "Averages over the last day. Select a column to sort; medals mark the top three.",
@@ -198,6 +199,10 @@ export const en = {
     "Win rate per map. Green is above {value}, red is below, grey is even. Cells with fewer than five matches are paler.",
   "maps.kd.describe":
     "Average K/D per map. Green is above {value}, red is below. Cells with fewer than five matches are paler.",
+  "maps.rating.describe":
+    "Average rating per map. Green is above {value}, red is below. Cells with fewer than five matches are paler.",
+  "maps.adr.describe":
+    "Average damage per round on each map. Green is above {value}, red is below. Cells with fewer than five matches are paler.",
   "maps.matches.describe": "How often each player picks each map. Darker means more matches.",
   "maps.below": "Below {value}",
   "maps.above": "Above {value}",
@@ -226,7 +231,7 @@ export const en = {
 
   "activity.title": "Recent matches",
   "activity.description":
-    "The squad's latest matches, newest first. A match played together is shown once, with everyone who played.",
+    "The squad’s latest matches, newest first. A match played together is shown once, with everyone who played.",
   "activity.squadVsSquad": "Squad vs squad",
   "activity.together": "Together",
   "activity.more": "Show more matches",
@@ -294,7 +299,17 @@ export const en = {
   "history.all": "All",
   "history.wins": "Wins",
   "history.losses": "Losses",
+  "history.kind": "Matches",
+  "history.kind.all": "All matches",
+  "history.kind.squad": "With the squad",
+  "history.kind.solo": "Without the squad",
+  "history.kind.close": "Close, 3 rounds or fewer",
+  "history.kind.overtime": "Overtime",
+  "history.kind.multi": "With a 3K or more",
+  "history.kind.carried": "Best games, rating {rating}+",
+  "history.shown": "{shown} of {total}",
   "history.empty": "No matches match these filters",
+  "history.reset": "Reset filters",
   "history.caption": "Match history for {player}, {matches}",
   "history.date": "Date",
   "history.kda": "K-D-A",

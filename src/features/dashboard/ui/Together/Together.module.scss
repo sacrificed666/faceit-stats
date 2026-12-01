@@ -115,6 +115,35 @@
   text-align: right;
 }
 
+// The duo's win rate as a thin bar across the row, with a line at half
+.bar {
+  position: relative;
+  flex-basis: 100%;
+  block-size: 0.25rem;
+  border-radius: 999px;
+  background-color: var(--inset);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: -0.125rem;
+    inset-inline-start: 50%;
+    inline-size: 1px;
+    background-color: var(--axis);
+  }
+
+  > span {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+  }
+}
+
+// The bar wears the data colour, as the bars by party size beside it do
+.fill {
+  background-color: var(--data);
+}
+
 .last {
   display: none;
   width: 8rem;

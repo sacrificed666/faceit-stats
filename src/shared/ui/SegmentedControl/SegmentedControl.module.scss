@@ -30,8 +30,10 @@
   @include scrollbar-thin;
 }
 
-// On phones the pills share the full width, so six fit without scrolling
+// Pills share a phone's width, six without scrolling, and reach a finger's height
 .option {
+  @include touch-reach(0.375rem, 0);
+
   position: relative;
   flex-shrink: 0;
 
@@ -80,8 +82,7 @@
   }
 
   .input:checked + & {
-    background-color: var(--accent);
-    color: var(--accent-ink);
+    @include chosen;
   }
 
   .input:focus-visible + & {

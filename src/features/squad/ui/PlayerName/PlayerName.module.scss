@@ -11,7 +11,10 @@
   @include truncate;
 }
 
+// A name in a table row is easy to hit: the row has room above and below it
 .link {
+  @include touch-reach(0.625rem, 0);
+
   display: inline-flex;
   min-width: 0;
   min-height: 1.5rem;

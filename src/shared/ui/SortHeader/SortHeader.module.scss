@@ -21,6 +21,7 @@
   @include transition-colors;
 
   @include hover {
+    background-color: var(--hover);
     color: var(--ink);
   }
 
@@ -30,8 +31,14 @@
   }
 }
 
+// The column the table is sorted by wears the chosen look
 .active {
-  color: var(--ink);
+  @include chosen;
+
+  @include hover {
+    background-color: rgb(var(--accent-rgb) / 0.22);
+    color: var(--chosen-text);
+  }
 }
 
 .arrow {

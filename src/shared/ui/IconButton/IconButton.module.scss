@@ -10,9 +10,10 @@
 
   @include transition-colors;
 
+  // Under the pointer a breath of orange, its icon in orange
   @include hover {
     background-color: var(--hover);
-    color: var(--ink);
+    color: var(--accent-text);
   }
 }
 
@@ -37,8 +38,8 @@
   border: 1px solid var(--line-strong);
 
   @include hover {
-    border-color: var(--accent);
-    background-color: transparent;
+    border-color: rgb(var(--accent-rgb) / 0.6);
+    background-color: var(--hover);
     color: var(--accent-text);
   }
 }
