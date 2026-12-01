@@ -56,19 +56,8 @@ $text: (
   }
 }
 
-// Styles for reduced effects
-@mixin reduced {
-  :where(:root[data-effects="reduced"]) & {
-    @content;
-  }
-}
-
-// Solid surfaces without blur for reduced effects and for reduced transparency
+// Solid surfaces without blur for reduced transparency
 @mixin opaque {
-  @include reduced {
-    @content;
-  }
-
   @media (prefers-reduced-transparency: reduce) {
     @content;
   }

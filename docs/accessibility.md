@@ -80,7 +80,7 @@ The interface is held to a few published guidelines beyond the automated checks:
 
 ## ✅ How it is checked
 
-- 🤖 **axe-core** runs in the end-to-end tests on the overview, a player page, the comparison and the 404 page in English, Ukrainian, Polish and Dutch, in light and dark mode, with the full effects of Apple devices and with the settings open, on desktop and phone screens, with no violations. Two rules that axe leaves off by default are switched on: `label-content-name-mismatch` and `target-size`, which asks for 24 × 24 px targets or enough room around smaller ones (WCAG 2.2, 2.5.8).
+- 🤖 **axe-core** runs in the end-to-end tests on the overview, a player page, the comparison and the 404 page in English, Ukrainian, Polish and Dutch, in light and dark mode and with the settings open, on desktop and phone screens, with no violations. Two rules that axe leaves off by default are switched on: `label-content-name-mismatch` and `target-size`, which asks for 24 × 24 px targets or enough room around smaller ones (WCAG 2.2, 2.5.8).
 - ⌨️ A keyboard test checks that the first <kbd>Tab</kbd> reaches the skip link and that it moves focus to `main`.
 - 🖥️ A forced colours test checks that the chosen range and the ranking bars stay visible with system colours.
 - 📱 Five pages in four languages are checked for sideways scrolling at 320 px.

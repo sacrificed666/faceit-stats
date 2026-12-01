@@ -7,7 +7,6 @@ import { useSearch } from "@/shared/hooks/useQuery";
 import { LOCALE_COOKIE, LOCALE_INFO, LOCALES, switchLocale, type Locale } from "@/shared/i18n/locales";
 import type { MessageKey } from "@/shared/i18n/translate";
 import { useI18n } from "@/shared/i18n/useI18n";
-import type { Effects } from "@/shared/lib/effects";
 import type { ThemePreference } from "@/shared/lib/theme";
 import Flag from "@/shared/ui/Flag/Flag";
 import Icon from "@/shared/ui/Icon/Icon";
@@ -15,7 +14,6 @@ import type { IconName } from "@/shared/ui/Icon/icons";
 import IconButton from "@/shared/ui/IconButton/IconButton";
 import SegmentedControl from "@/shared/ui/SegmentedControl/SegmentedControl";
 
-import { setEffects, useDeviceEffects, useEffects } from "../../model/useEffects";
 import { setTheme, useTheme } from "../../model/useTheme";
 import { SETTINGS_DIALOG_ID } from "../ids";
 
@@ -29,26 +27,18 @@ const THEMES: ReadonlyArray<{ value: ThemePreference; label: MessageKey; icon: I
   { value: "dark", label: "settings.theme.dark", icon: "moon" },
 ];
 
-const EFFECT_OPTIONS: ReadonlyArray<{ value: Effects; label: MessageKey }> = [
-  { value: "auto", label: "settings.effects.auto" },
-  { value: "full", label: "settings.effects.full" },
-  { value: "reduced", label: "settings.effects.reduced" },
-];
-
 // Remembers the language for the next visit to the bare address
 const rememberLocale = (locale: Locale) => {
   const secure = location.protocol === "https:" ? "; secure" : "";
   document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=${ONE_YEAR}; samesite=lax${secure}`;
 };
 
-// Settings panel: appearance, effects and language
+// Settings panel: appearance and language
 const SettingsDialog = () => {
   const { locale, t } = useI18n();
   const pathname = usePathname();
   const search = useSearch();
   const theme = useTheme();
-  const effects = useEffects();
-  const device = useDeviceEffects();
   const titleId = useId();
   const languagesId = useId();
 
@@ -74,18 +64,6 @@ const SettingsDialog = () => {
         options={THEMES.map((entry) => ({ value: entry.value, label: t(entry.label), icon: entry.icon }))}
         value={theme}
         onChange={setTheme}
-      />
-      <SegmentedControl
-        label={t("settings.effects")}
-        fill
-        options={EFFECT_OPTIONS.map((entry) => ({ value: entry.value, label: t(entry.label) }))}
-        value={effects}
-        description={
-          effects === "auto" && device
-            ? t("settings.effects.device", { mode: t(`settings.effects.${device}`) })
-            : undefined
-        }
-        onChange={setEffects}
       />
       <div className={styles.languages}>
         <h3 id={languagesId} className={styles.legend}>

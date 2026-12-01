@@ -79,7 +79,7 @@ Open **Settings** in the header and pick **Auto**, **Light** or **Dark** under *
 
 ### 🐢 Why are the panels not blurred on my computer?
 
-On Windows, Linux and Android the app starts with **Reduced** effects: the range toolbar and the profile panels are opaque instead of blurred and the player cards do not lift under the pointer, which keeps scrolling smooth on computers without a strong graphics chip. Recent Macs get the **Full** effects. Open **Settings** and choose **Effects: Full** or **Reduced** to change it; the choice is stored in the browser.
+The range toolbar and the profile panels are blurred on every device, unless the system asks for reduced transparency: then they are opaque. On Windows this is **Settings → Accessibility → Visual effects → Transparency effects**, on a Mac **Reduce transparency** in the accessibility settings.
 
 ### 🎯 Does it work for other games?
 

@@ -17,7 +17,7 @@ describe("Footer", () => {
       "https://docs.faceit.com/docs/data-api/data",
     );
     expect(screen.getByRole("link", { name: /Quellcode/ })).toHaveAttribute("href", SITE.repository);
-    expect(screen.getByRole("link", { name: /^v1\.1\.0/ })).toHaveAttribute("href", SITE.changelog);
+    expect(screen.getByRole("link", { name: /^v1\.1\.1/ })).toHaveAttribute("href", SITE.changelog);
     expect(screen.queryByRole("link", { name: /Illia Movchko/ })).not.toBeInTheDocument();
   });
 
