@@ -137,7 +137,7 @@ The numbers are OKLab distances between the two poles after simulating each kind
 | `MapPool`                   | Diverging heatmap with a squad row and a legend                                                                                 |
 | `Skeleton`                  | Pulsing placeholders and a spoken loading message                                                                               |
 | `SettingsButton`            | Sliders button that opens `SettingsDialog`                                                                                      |
-| `SettingsDialog`            | Popover with the appearance, the effects and the languages                                                                      |
+| `SettingsDialog`            | Popover with the appearance and the languages                                                                                   |
 | `Avatar`, `BackdropImage`   | Images that fall back gracefully when the CDN fails                                                                             |
 | `EmptyState`                | A low icon and message for a section without data                                                                               |
 | `ExternalLink`, `Flag`      | Links that say they open a new tab, self-hosted flags                                                                           |
@@ -164,16 +164,7 @@ Motion is limited to short colour and lift transitions on hover, and a quick fad
 
 ## ⚡ Effects and performance
 
-The design is flat on purpose, so only a few things are expensive for a weak GPU: the translucent, blurred range toolbar that sticks to the top while scrolling, the blurred panels of the profile header and the player cards that lift under the pointer. The **Effects** setting decides whether the page uses them:
-
-| Level      | Range toolbar and profile panels   | Player cards  | Panel shadows             |
-| ---------- | ---------------------------------- | ------------- | ------------------------- |
-| ✨ Full    | Translucent with `backdrop-filter` | Lift on hover | A soft, deep `--shadow`   |
-| 🍃 Reduced | Opaque `surface`, no blur          | Stay in place | One short `--shadow-flat` |
-
-**Auto** resolves to Full on Apple devices (Mac, iPhone, iPad) and to Reduced everywhere else, the same rule as in the tasks and weather apps. The boot script in `shared/lib/boot.ts` applies the saved choice or the device default to `<html data-effects>` before the first paint, and `setEffects()` in `features/settings/model/useEffects.ts` switches it at once and keeps an explicit choice in `localStorage`. Components opt out with the `reduced` mixin, or with `opaque`, which also follows `prefers-reduced-transparency`, and panels follow the `--shadow` token.
-
-Measured in headless Chrome without a GPU, with the CPU slowed down four times and a Windows user agent, scrolling the overview: the compositor's work fell from 59 to 34 ms per second and rasterizing from 117 to 80, and every page keeps 60 fps.
+The design is flat on purpose, so only a few things are expensive for a weak GPU: the translucent, blurred range toolbar that sticks to the top while scrolling, the blurred panels of the profile header and the player cards that lift under the pointer. Every device gets them, with a soft, deep `--shadow` under the panels; there is no lighter level to pick. Components that must stay solid use the `opaque` mixin, which follows `prefers-reduced-transparency`.
 
 ## 🔶 Brand mark
 

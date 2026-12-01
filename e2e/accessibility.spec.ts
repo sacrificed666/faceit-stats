@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { clippedText, MAC_USER_AGENT, openSettings } from "./helpers";
+import { clippedText, openSettings } from "./helpers";
 
 const PAGES = [
   "/en",
@@ -45,18 +45,15 @@ test("keeps the dark theme accessible", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 });
 
-test.describe("with the full effects of Apple devices", () => {
-  test.use({ userAgent: MAC_USER_AGENT });
-
-  for (const theme of ["light", "dark"]) {
-    test(`keeps the glass readable in the ${theme} theme`, async ({ page }) => {
-      await page.addInitScript((value) => localStorage.setItem("faceit-stats/theme", value), theme);
-      await page.goto("/en/players/anna");
-      await expect(page.locator("html")).toHaveAttribute("data-effects", "full");
-      expect(await violations(page)).toEqual([]);
-    });
-  }
-});
+// A player's glass cards in both themes
+for (const theme of ["light", "dark"]) {
+  test(`keeps the glass of a player readable in the ${theme} theme`, async ({ page }) => {
+    await page.addInitScript((value) => localStorage.setItem("faceit-stats/theme", value), theme);
+    await page.goto("/en/players/anna");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme);
+    expect(await violations(page)).toEqual([]);
+  });
+}
 
 test("keeps the settings accessible", async ({ page }) => {
   await page.goto("/en");
