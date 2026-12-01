@@ -96,6 +96,22 @@
   overflow: visible;
 }
 
+// The soft glow under the strong series fades in with the chart
+.fill {
+  animation: fill-in 0.6s ease-out both;
+
+  @media (forced-colors: active) {
+    display: none;
+  }
+}
+
+// The area under the line appears without moving
+@keyframes fill-in {
+  from {
+    opacity: 0;
+  }
+}
+
 // A point of a series, ringed so it stands out from the lines
 .dot {
   position: absolute;

@@ -6,6 +6,7 @@ import type { LifetimeStats } from "@/features/squad/model/types";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import { FormGuide } from "@/features/squad/ui/ResultBadge/ResultBadge";
 import { useI18n } from "@/shared/i18n/useI18n";
+import CompareScale from "@/shared/ui/CompareScale/CompareScale";
 import Delta from "@/shared/ui/Delta/Delta";
 import EmptyState from "@/shared/ui/EmptyState/EmptyState";
 import Section from "@/shared/ui/Section/Section";
@@ -71,6 +72,14 @@ const FormSummary = ({ view, averages }: FormSummaryProps) => {
                     lifetime === null
                       ? squad
                       : `${squad} · ${t("form.lifetime", { value: formatMetric(format, key, lifetime) })}`
+                  }
+                  scale={
+                    <CompareScale
+                      value={summary[key]}
+                      reference={average}
+                      bad={definition.bad}
+                      good={definition.good}
+                    />
                   }
                 />
               );

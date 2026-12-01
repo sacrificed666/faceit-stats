@@ -11,6 +11,7 @@ import MapThumb from "@/features/squad/ui/MapThumb/MapThumb";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import PlayerName from "@/features/squad/ui/PlayerName/PlayerName";
 import ResultBadge from "@/features/squad/ui/ResultBadge/ResultBadge";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { cx } from "@/shared/lib/cx";
 import { faceitMatchUrl } from "@/shared/lib/urls";
@@ -125,7 +126,7 @@ const Activity = ({ views }: ActivityProps) => {
     <Section id="activity" title={t("activity.title")} description={t("activity.description")}>
       {feed.length === 0 ? (
         <div className={styles.panel}>
-          <EmptyState icon="list" title={t("empty.range")} />
+          <EmptyState icon="list" title={t("empty.range")} action={<WiderRange />} />
         </div>
       ) : (
         <div className={styles.feed}>

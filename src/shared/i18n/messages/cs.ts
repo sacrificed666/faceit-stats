@@ -92,6 +92,7 @@ export const cs: Messages = {
   "section.shared": "Společné",
 
   "empty.range": "V tomto rozsahu nejsou žádné zápasy",
+  "empty.wider": "Zobrazit posledních {count} zápasů",
 
   "overview.title": "Přehled",
   "overview.averageElo": "Průměrné ELO",
@@ -217,6 +218,10 @@ export const cs: Messages = {
     "Podíl výher na každé mapě. Zelená je nad {value}, červená pod, šedá vyrovnaná. Buňky s méně než pěti zápasy jsou světlejší.",
   "maps.kd.describe":
     "Průměrné K/D na každé mapě. Zelená je nad {value}, červená pod. Buňky s méně než pěti zápasy jsou světlejší.",
+  "maps.rating.describe":
+    "Průměrný rating na každé mapě. Zelená je nad {value}, červená pod. Buňky s méně než pěti zápasy jsou bledší.",
+  "maps.adr.describe":
+    "Průměrné poškození za kolo na každé mapě. Zelená je nad {value}, červená pod. Buňky s méně než pěti zápasy jsou bledší.",
   "maps.matches.describe": "Jak často kdo hraje kterou mapu. Tmavší znamená více zápasů.",
   "maps.below": "Pod {value}",
   "maps.above": "Nad {value}",
@@ -322,7 +327,17 @@ export const cs: Messages = {
   "history.all": "Vše",
   "history.wins": "Výhry",
   "history.losses": "Prohry",
+  "history.kind": "Zápasy",
+  "history.kind.all": "Všechny zápasy",
+  "history.kind.squad": "Se squadem",
+  "history.kind.solo": "Bez squadu",
+  "history.kind.close": "Těsné, do 3 kol",
+  "history.kind.overtime": "Prodloužení",
+  "history.kind.multi": "S 3K a více",
+  "history.kind.carried": "Nejlepší, rating {rating}+",
+  "history.shown": "{shown} z {total}",
   "history.empty": "Těmto filtrům neodpovídají žádné zápasy",
+  "history.reset": "Zrušit filtry",
   "history.caption": "Historie zápasů, hráč {player}, {matches}",
   "history.date": "Datum",
   "history.kda": "K-D-A",

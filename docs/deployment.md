@@ -22,6 +22,7 @@ flowchart LR
 
 | Job                  | Workflow          | What it does                                                                                                                                                                                                                                                            |
 | -------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🧭 Changes           | `ci.yml`          | Lists the files a run touches; when only `docs/`, the README, the licence or the issue forms changed, Build, E2E and Docker are skipped, which branch protection counts as passed                                                                                       |
 | 🔍 Verify            | `ci.yml`          | Install, registry signatures, a changelog section for the current version, Oxlint, no em or en dashes, Oxfmt, types, unit tests with coverage, a coverage summary and the HTML report                                                                                   |
 | 🛠️ Build             | `ci.yml`          | `next build` without FACEIT credentials, then `scripts/build-report.mjs` checks every language, the 404 page, sitemap, robots, icons and security headers and reports the bundle size                                                                                   |
 | 🎭 E2E               | `ci.yml`          | Two parallel jobs, each with its browser from a cache keyed by the Playwright version, build against the mock FACEIT API: Chromium on desktop and phone with the Lighthouse budget, and WebKit. Axe, forced colours and reflow run in both, and each uploads its report |
@@ -29,12 +30,12 @@ flowchart LR
 | 🏷️ PR title          | `pr-title.yml`    | Pull requests fail when the title does not follow Conventional Commits, so a squash merge keeps the history readable                                                                                                                                                    |
 | 🛡️ Dependency review | `ci.yml`          | Pull requests fail on new dependencies with high-severity advisories                                                                                                                                                                                                    |
 | 🔬 CodeQL            | `codeql.yml`      | `security-extended` queries for TypeScript and the workflows on every change and every Monday                                                                                                                                                                           |
-| 🔗 Shared files      | `shared.yml`      | On Mondays and by hand: checks out tasks and weather and compares the files the three apps share                                                                                                                                                                        |
+| 🔗 Shared files      | `shared.yml`      | On Mondays and by hand: checks out tasks, weather and finance and compares the files the four apps share                                                                                                                                                                |
 | 📸 Screenshots       | `screenshots.yml` | By hand: takes the screenshots of the visual tests on Linux and uploads them for a commit, see [Testing](./testing.md#-visual-tests)                                                                                                                                    |
 | 📡 Monitor           | `monitor.yml`     | Checks the live site and its Lighthouse scores once `MONITOR_URL` is set, see [Monitoring](#-monitoring)                                                                                                                                                                |
 | 🏷️ Release           | `release.yml`     | On a `v*.*.*` tag: checks that the tag matches `package.json` and sits on `main`, then publishes the GitHub release with the notes from `CHANGELOG.md` and the Docker image to GitHub Packages                                                                          |
 
-The build job proves that the app builds without secrets: with no key, every page prerenders the setup screen.
+The build job proves that the app builds without secrets: with no key, every page prerenders the setup screen. The end-to-end jobs build again against the mock API, since the squad pages prerender with its data. Older runs of a pull request or of `development` are cancelled by a newer push, and every `npm ci` skips the audit and funding notices and prefers the npm cache.
 
 - 🗃️ The build and both end-to-end jobs keep `.next/cache/turbopack` between runs with `actions/cache`, keyed by the lockfile and the sources, so a build only recompiles what changed. The fetch cache is left out, so a build never reuses old API answers.
 
@@ -124,7 +125,7 @@ make status                  # which environments are running
 Every release also publishes the production image to GitHub Packages, for amd64 and arm64, with build provenance and an SBOM:
 
 ```bash
-docker run --rm --publish 3000:3000 --env FACEIT_API_KEY=your-key --env FACEIT_PLAYERS=anna,bohdan ghcr.io/sacrificed666/faceit-stats:1.0.0
+docker run --rm --publish 3000:3000 --env FACEIT_API_KEY=your-key --env FACEIT_PLAYERS=anna,bohdan ghcr.io/sacrificed666/faceit-stats:1.1.0
 ```
 
 The image is built with `APP_ENV=production` and prerenders the squad of the repository settings; at run time it needs the key and the players again to refresh the data.

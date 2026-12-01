@@ -21,8 +21,10 @@
   text-align: left;
 }
 
+// Places line up at their last digit, so 9 sits over the 0 of 10, as numbers should
 .position {
   width: 3rem;
+  text-align: right;
 }
 
 .sticky {
@@ -48,7 +50,7 @@
 .rank {
   color: var(--ink-muted);
   font-weight: 600;
-  text-align: left;
+  text-align: right;
   font-variant-numeric: tabular-nums;
 }
 

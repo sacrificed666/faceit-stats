@@ -11,11 +11,13 @@ interface EmptyStateProps {
   icon?: IconName;
   title: string;
   children?: ReactNode;
+  // A way forward, such as a wider range or a reset of the filters
+  action?: ReactNode;
   className?: string;
 }
 
-// A short note for a section with nothing to show
-const EmptyState = ({ icon = "info", title, children, className }: EmptyStateProps) => (
+// A note for a section with nothing to show, with a way forward if any
+const EmptyState = ({ icon = "info", title, children, action, className }: EmptyStateProps) => (
   <div className={cx(styles.empty, className)}>
     <span className={styles.icon}>
       <Icon name={icon} size={20} />
@@ -24,6 +26,7 @@ const EmptyState = ({ icon = "info", title, children, className }: EmptyStatePro
       <p className={styles.title}>{title}</p>
       {children ? <div className={styles.hint}>{children}</div> : null}
     </div>
+    {action ? <div className={styles.action}>{action}</div> : null}
   </div>
 );
 

@@ -1,0 +1,6 @@
+@use "@/shared/styles/mixins" as *;
+
+// A quiet capsule that widens the range
+.button {
+  @include pill-outline;
+}

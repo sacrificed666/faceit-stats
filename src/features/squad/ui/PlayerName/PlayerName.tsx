@@ -34,7 +34,12 @@ const PlayerName = ({
 }: PlayerNameProps) => {
   const { locale, format } = useI18n();
   const range = useRange();
-  const name = <span className={styles.name}>{player.nickname}</span>;
+  // A nickname is a name: a page translator leaves it as it is
+  const name = (
+    <span className={styles.name} translate="no">
+      {player.nickname}
+    </span>
+  );
   return (
     <span className={cx(styles.player, !truncate && styles.whole, className)}>
       {avatar ? <Avatar src={player.avatar} name={player.nickname} size={size} /> : null}

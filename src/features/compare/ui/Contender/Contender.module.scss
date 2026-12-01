@@ -34,10 +34,12 @@
   }
 }
 
+// The level, the figure and its unit; on a narrow phone the unit wraps under
 .elo {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0 0.5rem;
 
   .end & {
     flex-direction: row-reverse;
@@ -49,7 +51,11 @@
   font-weight: 800;
   letter-spacing: -0.025em;
 
-  @include text(xl);
+  @include text(lg);
+
+  @include from(xs) {
+    @include text(xl);
+  }
 
   @include from(sm) {
     @include text("2xl");

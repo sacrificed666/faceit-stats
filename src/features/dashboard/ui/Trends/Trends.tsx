@@ -7,6 +7,7 @@ import { formatMetric, MATCH_METRIC_KEYS, METRICS, type MatchMetricKey } from "@
 import { active, ROLLING_WINDOW, squadAverage, trendSeries, type PlayerView } from "@/features/squad/model/squad";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import PlayerName from "@/features/squad/ui/PlayerName/PlayerName";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useTimeZone } from "@/shared/hooks/useClient";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { fitGrid } from "@/shared/lib/fitGrid";
@@ -63,7 +64,7 @@ const Trends = ({ views }: TrendsProps) => {
     >
       {panels.length === 0 ? (
         <div className={styles.panel}>
-          <EmptyState icon="chart" title={t("empty.range")} />
+          <EmptyState icon="chart" title={t("empty.range")} action={<WiderRange />} />
         </div>
       ) : (
         <>

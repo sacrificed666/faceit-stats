@@ -68,7 +68,10 @@
   @include kicker;
 }
 
+// One line with an ellipsis; the clip reaches below the line so g, q and y keep their tails
 .title {
+  margin-block: -0.1em -0.16em;
+  padding-block: 0.1em 0.16em;
   color: var(--ink);
   font-weight: 800;
   letter-spacing: -0.025em;

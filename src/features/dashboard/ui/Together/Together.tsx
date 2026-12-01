@@ -4,6 +4,7 @@ import { playerById, type PlayerView } from "@/features/squad/model/squad";
 import { duos, partySizes, type Lineup } from "@/features/squad/model/together";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import PlayerName from "@/features/squad/ui/PlayerName/PlayerName";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import type { MessageKey } from "@/shared/i18n/translate";
 import { useI18n } from "@/shared/i18n/useI18n";
 import Avatar from "@/shared/ui/Avatar/Avatar";
@@ -60,7 +61,7 @@ const Together = ({ views, lineups }: TogetherProps) => {
               reference={{ value: 50, label: t("together.reference", { value: format.percent(50, 0) }) }}
             />
           ) : (
-            <EmptyState icon="users" title={t("empty.range")} />
+            <EmptyState icon="users" title={t("empty.range")} action={<WiderRange />} />
           )}
         </div>
         <div className={styles.panel}>
@@ -90,6 +91,9 @@ const Together = ({ views, lineups }: TogetherProps) => {
                       <span className={styles.last}>
                         <RelativeTime timestamp={pair.lastPlayedAt} />
                       </span>
+                    </span>
+                    <span aria-hidden="true" className={styles.bar}>
+                      <span className={styles.fill} style={{ inlineSize: `${pair.winRate.toFixed(1)}%` }} />
                     </span>
                   </li>
                 );

@@ -20,6 +20,23 @@
   @include text(xs);
 }
 
+// The subject's icon on a small disc tinted in the accent
+.mark {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.375rem;
+  height: 1.375rem;
+  border-radius: 9999px;
+  background-color: rgb(var(--accent-rgb) / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.24);
+  color: var(--chosen-text);
+
+  @media (forced-colors: active) {
+    color: CanvasText;
+  }
+}
+
 .values {
   display: flex;
   min-width: 0;
@@ -54,4 +71,9 @@
   text-wrap: pretty;
 
   @include text(xs);
+}
+
+// The picture under the words keeps to the foot of the tile
+.scale {
+  margin-block-start: auto;
 }

@@ -112,6 +112,8 @@ A heatmap with a row per player and a column per map, each column headed by the 
 | ---------- | ------------------------------------------------ |
 | 🏆 Win %   | Green above 50 %, red below, grey around 50 %    |
 | 🎯 K/D     | Green above 1.00, red below                      |
+| ⭐ Rating  | Green above 1.00, red below                      |
+| 💥 ADR     | Green above 80, red below                        |
 | 🔁 Matches | Darker orange for maps a player picks more often |
 
 Every cell also prints the value and the number of matches, and the **Whole squad** row adds up all players. A cell reaches its full colour only from five matches on, so a map played once or twice stays pale instead of looking like a strength or a weakness.
@@ -144,16 +146,16 @@ The best performances in the range, each with the player and the result, map pic
 
 ## 👤 Player page
 
-| Section                   | Content                                                                                                                                                                             |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🪪 Profile                | Avatar, nickname, country, region ranking, links to the FACEIT and Steam profiles, level and ELO progress, and a **Compare** button                                                 |
-| 📊 Current form           | Rating, K/D, K/R, ADR, HS %, rounds survived and Win % with the difference to the squad average and the lifetime value, the record and the current streak, the last ten results     |
-| 📈 Trend                  | One metric per match with a five-match rolling average and the squad average                                                                                                        |
-| 🗺️ Maps                   | A card per map with the map picture and a small table: matches, win rate, K/D and ADR in the range, and the same all-time numbers from FACEIT underneath                            |
-| 📜 Match history          | Date, map, result and score, K-D-A, rating, kills, K/D, K/R, ADR, HS %, MVPs, 3K, 4K and aces, the squad mates in the team and a link to the match room; sortable and filterable    |
-| 🫂 Teammates              | Win rate with every squad mate, compared with the player's overall win rate                                                                                                         |
-| 🧬 Lifetime and playstyle | A row of all-time tiles (matches, win rate, K/D, headshots, ADR and longest streak) and meters for entry rate and success, clutches, flash success, sniper kills and utility damage |
-| 🔗 More from the squad    | Links to every other player                                                                                                                                                         |
+| Section                   | Content                                                                                                                                                                                                                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 🪪 Profile                | Avatar, nickname, country, region ranking, links to the FACEIT and Steam profiles, level and ELO progress, and a **Compare** button                                                                                                                                                  |
+| 📊 Current form           | Rating, K/D, K/R, ADR, HS %, rounds survived and Win % with the difference to the squad average and the lifetime value, the record and the current streak, the last ten results                                                                                                      |
+| 📈 Trend                  | One metric per match with a five-match rolling average and the squad average                                                                                                                                                                                                         |
+| 🗺️ Maps                   | A card per map with the map picture and a small table: matches, win rate, K/D and ADR in the range, and the same all-time numbers from FACEIT underneath                                                                                                                             |
+| 📜 Match history          | Date, map, result and score, K-D-A, rating, kills, K/D, K/R, ADR, HS %, MVPs, 3K, 4K and aces, the squad mates in the team and a link to the match room; sortable and filtered by map, result and kind of match (with or without the squad, close, overtime, 3K or more, best games) |
+| 🫂 Teammates              | Win rate with every squad mate, compared with the player's overall win rate                                                                                                                                                                                                          |
+| 🧬 Lifetime and playstyle | A row of all-time tiles (matches, win rate, K/D, headshots, ADR and longest streak) and meters for entry rate and success, clutches, flash success, sniper kills and utility damage                                                                                                  |
+| 🔗 More from the squad    | Links to every other player                                                                                                                                                                                                                                                          |
 
 Scores always show the player's team first. Nicknames in the address are matched without regard to case and redirect to the exact spelling; nicknames outside the squad answer with a 404.
 

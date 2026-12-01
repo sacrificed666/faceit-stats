@@ -1,6 +1,11 @@
 @use "@/shared/styles/mixins" as *;
 
-// Green for a win and red for a loss
+// Green for a win and red for a loss, edged in a hairline of the same colour
+.win,
+.loss {
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 24%, transparent);
+}
+
 .win {
   background-color: var(--good-soft);
   color: var(--good);

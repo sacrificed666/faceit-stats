@@ -151,6 +151,38 @@
   font-weight: 600;
 }
 
+// The record as a share of wins on a short rail with a line at half
+.track {
+  position: relative;
+  display: block;
+  inline-size: min(100%, 12rem);
+  block-size: 0.25rem;
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  background-color: var(--inset);
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-block: -0.125rem;
+    inset-inline-start: 50%;
+    inline-size: 1px;
+    background-color: var(--axis);
+  }
+
+  .factEnd & {
+    margin-inline-start: auto;
+  }
+}
+
+.share {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  border-radius: inherit;
+  background-color: var(--data);
+}
+
 // Form and lifetime side by side from xl up
 .tables {
   display: grid;

@@ -1,11 +1,16 @@
 @use "@/shared/styles/mixins" as *;
 
+// A small pill tinted in its own colour, so a change reads at a glance
 .delta {
   display: inline-flex;
   align-items: center;
   gap: 0.125rem;
+  padding: 0.0625rem 0.375rem;
+  border-radius: 9999px;
+  background-color: color-mix(in oklab, currentColor 11%, transparent);
   color: var(--ink-muted);
   font-weight: 600;
+  white-space: nowrap;
 
   @include text(xs);
 }

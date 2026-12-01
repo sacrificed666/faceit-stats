@@ -23,7 +23,10 @@
   }
 }
 
+// The pages of the header reach a finger's height on touch screens
 .link {
+  @include touch-reach(0.375rem, 0);
+
   display: block;
   border-radius: 9999px;
   padding: 0.375rem 0.875rem;
@@ -40,13 +43,6 @@
   }
 
   &[aria-current="page"] {
-    background-color: var(--surface);
-    box-shadow: var(--shadow);
-    color: var(--ink);
-
-    @include from(sm) {
-      background-color: var(--inset);
-      box-shadow: none;
-    }
+    @include chosen;
   }
 }

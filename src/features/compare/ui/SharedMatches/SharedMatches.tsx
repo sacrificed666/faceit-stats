@@ -78,7 +78,9 @@ const SharedMatches = ({ shared, firstName, secondName }: SharedMatchesProps) =>
                     <span className={styles.match}>
                       <MapThumb map={match.map} />
                       <span className={styles.mapName}>
-                        <span className={styles.name}>{mapName(match.map)}</span>
+                        <span className={styles.name} translate="no">
+                          {mapName(match.map)}
+                        </span>
                         <LocalDate timestamp={match.finishedAt} format="datetime" className={styles.time} />
                       </span>
                     </span>

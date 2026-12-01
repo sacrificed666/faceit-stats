@@ -91,4 +91,25 @@ describe("LineChart", () => {
     const plot = screen.getByRole("slider").nextElementSibling;
     expect(plot?.querySelectorAll(":scope > span[aria-hidden='true']")).toHaveLength(1);
   });
+
+  it("glows under the strong series only, one piece per unbroken run", () => {
+    const { container } = renderWithI18n(
+      <LineChart
+        label="Rating"
+        points={[...POINTS, { key: "d", label: "4 Sep 2026" }]}
+        scale={niceScale([0, 2], 2)}
+        format={(value) => createFormatter("en").decimal(value, 2)}
+        series={[
+          { id: "match", label: "Match", tone: "context", values: [1, 1, 1, 1] },
+          { id: "rolling", label: "Average", tone: "data", values: [1, 1, null, 2] },
+        ]}
+      />,
+    );
+    const areas = [...container.querySelectorAll("path[fill^='url(']")];
+    expect(areas).toHaveLength(1);
+    const d = areas[0]?.getAttribute("d") ?? "";
+    expect(d.match(/Z/gu)).toHaveLength(2);
+    expect(d.startsWith("M0.00 100")).toBe(true);
+    expect(d.endsWith("L1000.00 100Z")).toBe(true);
+  });
 });

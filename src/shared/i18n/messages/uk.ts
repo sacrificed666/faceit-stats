@@ -121,6 +121,7 @@ export const uk: Messages = {
   "section.shared": "Спільні",
 
   "empty.range": "У цьому діапазоні немає матчів",
+  "empty.wider": "Показати останні {count} матчів",
 
   "overview.title": "Огляд",
   "overview.averageElo": "Середнє ELO",
@@ -252,6 +253,10 @@ export const uk: Messages = {
     "Відсоток перемог на кожній мапі. Зелений вище за {value}, червоний нижче, сірий нарівні. Клітинки, де менше п’яти матчів, блідіші.",
   "maps.kd.describe":
     "Середній K/D на кожній мапі. Зелений вище за {value}, червоний нижче. Клітинки, де менше п’яти матчів, блідіші.",
+  "maps.rating.describe":
+    "Середній рейтинг на кожній мапі. Зелений вище за {value}, червоний нижче. Клітинки, де менше п’яти матчів, блідіші.",
+  "maps.adr.describe":
+    "Середня шкода за раунд на кожній мапі. Зелений вище за {value}, червоний нижче. Клітинки, де менше п’яти матчів, блідіші.",
   "maps.matches.describe": "Як часто кожен гравець грає кожну мапу. Темніше означає більше матчів.",
   "maps.below": "Нижче {value}",
   "maps.above": "Вище {value}",
@@ -360,7 +365,17 @@ export const uk: Messages = {
   "history.all": "Усі",
   "history.wins": "Перемоги",
   "history.losses": "Поразки",
+  "history.kind": "Матчі",
+  "history.kind.all": "Усі матчі",
+  "history.kind.squad": "Зі сквадом",
+  "history.kind.solo": "Без скваду",
+  "history.kind.close": "Напружені, до 3 раундів",
+  "history.kind.overtime": "Овертайм",
+  "history.kind.multi": "З 3K і більше",
+  "history.kind.carried": "Найкращі, рейтинг {rating}+",
+  "history.shown": "{shown} з {total}",
   "history.empty": "Немає матчів за цими фільтрами",
+  "history.reset": "Скинути фільтри",
   "history.caption": "Історія матчів {player}, {matches}",
   "history.date": "Дата",
   "history.kda": "K-D-A",
