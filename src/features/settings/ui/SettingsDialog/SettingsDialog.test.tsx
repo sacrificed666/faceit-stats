@@ -81,20 +81,9 @@ describe("SettingsDialog", () => {
     expect(localStorage.getItem("faceit-stats/theme")).toBeNull();
   });
 
-  it("picks the effects level for the device and stores an explicit one", async () => {
-    const user = userEvent.setup();
+  it("offers no effects setting: the full effects are always on", () => {
     renderWithI18n(<SettingsDialog />);
-    expect(choice("Effects", "Auto")).toBeChecked();
-    expect(screen.getByText("On this device: Reduced")).toBeInTheDocument();
-
-    await user.click(choice("Effects", "Full"));
-    expect(document.documentElement.dataset.effects).toBe("full");
-    expect(localStorage.getItem("faceit-stats/effects")).toBe("full");
-    expect(screen.queryByText("On this device: Reduced")).not.toBeInTheDocument();
-
-    await user.click(choice("Effects", "Auto"));
-    expect(document.documentElement.dataset.effects).toBe("reduced");
-    expect(localStorage.getItem("faceit-stats/effects")).toBeNull();
+    expect(screen.queryByRole("group", { hidden: true, name: "Effects" })).not.toBeInTheDocument();
   });
 
   it("keeps the browser theme color in sync with an explicit choice", async () => {

@@ -29,7 +29,7 @@ A dashboard that puts a squad of friends side by side on **FACEIT CS2**: ELO and
 - ⚔️ **Compare**: two players side by side with form, lifetime numbers, maps and every match they played together or against each other
 - 🎚️ **One range for everything**: the last 7, 30 or 90 days, or the last 20, 50 or 100 matches, kept in the address so it can be shared
 - 🌍 **Ten languages**: English, Ukrainian, Czech, German, Spanish, French, Italian, Dutch, Polish and Portuguese, each under its own address, with correct plurals, numbers and dates
-- ⚙️ **Your way**: a settings panel with the theme (follows the system or a saved choice, without a flash on load), full or reduced effects and the language
+- ⚙️ **Your way**: a settings panel with the theme (follows the system or a saved choice, without a flash on load) and the language
 - ♿ **Accessible**: WCAG AA contrast, landmarks, sortable table headers, native radio groups and meters, keyboard-readable charts with data tables, checked with axe in every build
 - 🔎 **Search-friendly**: canonical and `hreflang` links, generated Open Graph cards for every page and language, sitemap, robots rules and JSON-LD
 - ⚡ **Fast and frugal**: prerendered pages, a shared cache for FACEIT responses, throttled and retried requests and a Lighthouse budget in CI
@@ -121,8 +121,7 @@ docker compose -f compose.yaml -f docker/development.yaml up --watch   # or: mak
 - 🔤 **Nicknames are case-sensitive.** Copy them into `FACEIT_PLAYERS` exactly as they appear on FACEIT.
 - 🗃️ **Data refreshes every five minutes**, and one refresh serves every page, language and share card.
 - 🎮 **Only 5v5 matches count**, up to the last 100 of each player.
-- 🔒 **Nothing is tracked.** The only cookie remembers the language you picked, and the theme and effects stay in your browser.
-- 🐢 **Effects follow the device.** Windows and Android get flat panels without blur or hover lifts by default; **Settings → Effects → Full** turns them on.
+- 🔒 **Nothing is tracked.** The only cookie remembers the language you picked, and the theme stays in your browser.
 
 > [!NOTE]
 > Data comes from the FACEIT Data API. This project is not affiliated with FACEIT.

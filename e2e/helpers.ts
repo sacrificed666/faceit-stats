@@ -1,9 +1,5 @@
 import { expect, type Locator, type Page } from "@playwright/test";
 
-// A Mac browser, which gets the full effects by default
-export const MAC_USER_AGENT =
-  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36";
-
 // The label of a radio option, which is what a visitor clicks
 export const option = (page: Page, name: string | RegExp): Locator =>
   page.locator("label").filter({ has: page.getByRole("radio", { name, exact: true }) });

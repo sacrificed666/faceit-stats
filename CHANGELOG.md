@@ -4,6 +4,10 @@ All notable changes to FACEIT Stats are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Removed
+
+- ⚡ The **Effects** setting: every device gets the blurred range toolbar and profile panels and the player cards that lift under the pointer. Reduced transparency in the system still makes the panels opaque.
+
 ## [1.1.0] - 2026-12-01
 
 ### Changed

@@ -33,12 +33,6 @@
     translate: 0 -0.125rem;
   }
 
-  @include reduced {
-    @include hover {
-      translate: none;
-    }
-  }
-
   &:has(a:focus-visible) {
     @include focus-ring;
   }

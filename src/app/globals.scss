@@ -19,11 +19,6 @@
   @include tokens.dark;
 }
 
-// Reduced effects keep only short shadows
-:root[data-effects="reduced"] {
-  --shadow: var(--shadow-flat);
-}
-
 // More contrast when the system asks for it
 @media (prefers-contrast: more) {
   :root {

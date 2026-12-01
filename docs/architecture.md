@@ -203,7 +203,6 @@ FACEIT's match statistics contain a match id per player. Squad members who share
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 🎚️ Range and compared pair   | The `range`, `a` and `b` search parameters, read with `useSyncExternalStore` and updated with `history.replaceState`, so the pages stay static    |
 | 🌗 Theme                     | `localStorage` and `data-theme` on `<html>`, applied by an inline script in `<head>` before the first paint, together with the `theme-color` meta |
-| ⚡ Effects                   | `localStorage` and `data-effects` on `<html>`, resolved by the same script from the saved choice or the device, switched by `setEffects()`        |
 | 🕒 Time zone, clock          | `useSyncExternalStore` with a UTC server snapshot; the inline script already rewrites `<time>` elements in the visitor's zone before hydration    |
 | 🔀 Sorting, metrics, filters | Plain `useState` inside each section                                                                                                              |
 | 🖼️ Map pictures              | Collected once per page with `mapImages()` and shared with every `MapThumb` through `MapImagesProvider`, a React context                          |
