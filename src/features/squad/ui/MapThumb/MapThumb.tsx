@@ -37,7 +37,9 @@ const MapThumb = ({ map, size = "sm", className }: MapThumbProps) => {
       {image && !failed ? (
         <Image src={image} alt="" fill sizes={SIZES[size]} className={styles.image} onError={() => setFailed(true)} />
       ) : (
-        <span className={styles.initials}>{mapName(map).slice(0, 2).toUpperCase()}</span>
+        <span className={styles.initials} translate="no">
+          {mapName(map).slice(0, 2).toUpperCase()}
+        </span>
       )}
     </span>
   );

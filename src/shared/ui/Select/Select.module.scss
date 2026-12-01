@@ -34,14 +34,22 @@
   appearance: none;
 
   @include text(sm);
+
+  // iOS zooms into a field under 16 px, so touch screens get 16 px
+  @media (pointer: coarse) {
+    font-size: 1rem;
+  }
   @include transition-colors;
 
+  // Under the pointer the edge warms; in focus it turns orange with a soft halo
   @include hover {
-    border-color: var(--line-strong);
+    border-color: rgb(var(--accent-rgb) / 0.45);
+    background-color: color-mix(in oklab, var(--inset), var(--accent) 5%);
   }
 
   &:focus-visible {
     border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgb(var(--accent-rgb) / 0.18);
   }
 }
 

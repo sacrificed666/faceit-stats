@@ -28,6 +28,27 @@ import SortHeader from "@/shared/ui/SortHeader/SortHeader";
 import styles from "./MatchHistory.module.scss";
 
 type ResultFilter = "all" | "wins" | "losses";
+type KindFilter = "all" | "squad" | "solo" | "close" | "overtime" | "multi" | "carried";
+
+// A rating from which a match counts among one's best
+const BEST_RATING = 1.2;
+// The most rounds a match ends in without overtime
+const REGULATION_ROUNDS = 24;
+// The widest score gap of a close match
+const CLOSE_GAP = 3;
+
+const KINDS: readonly KindFilter[] = ["all", "squad", "solo", "close", "overtime", "multi", "carried"];
+
+// Whether a match is of the kind picked, given who of the squad played in it
+const isKind = (match: Match, kind: KindFilter, together: boolean): boolean => {
+  if (kind === "squad") return together;
+  if (kind === "solo") return !together;
+  if (kind === "close") return Math.abs(match.teamScore - match.opponentScore) <= CLOSE_GAP;
+  if (kind === "overtime") return match.rounds > REGULATION_ROUNDS;
+  if (kind === "multi") return match.tripleKills + match.quadroKills + match.pentaKills > 0;
+  if (kind === "carried") return match.rating >= BEST_RATING;
+  return true;
+};
 type SortKey = "date" | "kills" | MatchMetricKey;
 
 const RESULTS: ReadonlyArray<{ value: ResultFilter; label: MessageKey }> = [
@@ -70,11 +91,18 @@ interface MatchHistoryProps {
   mates: ReadonlyMap<string, readonly string[]>;
 }
 
-// Every match in the range as a sortable table, filtered by result and map
+// Every match in the range as a sortable table, filtered by map, kind and result
 const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
   const { t, format } = useI18n();
   const [result, setResult] = useState<ResultFilter>("all");
   const [map, setMap] = useState("all");
+  const [kind, setKind] = useState<KindFilter>("all");
+  // Shows every match of the range again
+  const reset = () => {
+    setResult("all");
+    setMap("all");
+    setKind("all");
+  };
   const { sort, toggle } = useSort<SortKey>("date");
   const maps = [...new Set(view.matches.map((match) => match.map))].toSorted((a, b) =>
     mapName(a).localeCompare(mapName(b)),
@@ -83,6 +111,7 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
   const rows = view.matches
     .filter((match) => (result === "all" ? true : result === "wins" ? match.won : !match.won))
     .filter((match) => selectedMap === "all" || match.map === selectedMap)
+    .filter((match) => isKind(match, kind, (mates.get(match.id)?.length ?? 0) > 0))
     .toSorted(compareBy((match) => sortValue(match, sort.key), sort.direction));
   const options = RESULTS.map((entry) => ({ value: entry.value, label: t(entry.label) }));
 
@@ -117,6 +146,25 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
               ))}
             </Select>
           </label>
+          <label className={styles.filter}>
+            <span className="visually-hidden">{t("history.kind")}</span>
+            <Select
+              value={kind}
+              onChange={(event) => setKind(KINDS.find((entry) => entry === event.target.value) ?? "all")}
+              className={styles.kind}
+              leading={
+                <span className={styles.allMaps}>
+                  <Icon name="filter" size={13} />
+                </span>
+              }
+            >
+              {KINDS.map((entry) => (
+                <option key={entry} value={entry}>
+                  {t(`history.kind.${entry}`, { rating: format.decimal(BEST_RATING, 2) })}
+                </option>
+              ))}
+            </Select>
+          </label>
           <SegmentedControl
             hideLabel
             label={t("history.result")}
@@ -129,7 +177,15 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
     >
       <div className={styles.scroller}>
         {rows.length === 0 ? (
-          <EmptyState icon="list" title={t("history.empty")} />
+          <EmptyState
+            icon="list"
+            title={t("history.empty")}
+            action={
+              <button type="button" className={styles.reset} onClick={reset}>
+                {t("history.reset")}
+              </button>
+            }
+          />
         ) : (
           <table className={styles.table}>
             <caption className="visually-hidden">
@@ -188,7 +244,9 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
                       <span className={styles.match}>
                         <MapThumb map={match.map} />
                         <span className={styles.mapName}>
-                          <span className={styles.name}>{mapName(match.map)}</span>
+                          <span className={styles.name} translate="no">
+                            {mapName(match.map)}
+                          </span>
                           <LocalDate timestamp={match.finishedAt} format="datetime" className={styles.time} />
                         </span>
                       </span>
@@ -245,6 +303,9 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
           </table>
         )}
       </div>
+      {rows.length !== view.matches.length && rows.length > 0 ? (
+        <p className={styles.shown}>{t("history.shown", { shown: rows.length, total: view.matches.length })}</p>
+      ) : null}
     </Section>
   );
 };

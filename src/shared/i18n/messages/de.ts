@@ -85,6 +85,7 @@ export const de: Messages = {
   "section.shared": "Gemeinsam",
 
   "empty.range": "Keine Matches in diesem Zeitraum",
+  "empty.wider": "Die letzten {count} Matches zeigen",
 
   "overview.title": "Überblick",
   "overview.averageElo": "Durchschnittliche ELO",
@@ -203,6 +204,10 @@ export const de: Messages = {
     "Siegquote pro Map. Grün liegt über {value}, Rot darunter, Grau ist ausgeglichen. Felder mit weniger als fünf Matches sind blasser.",
   "maps.kd.describe":
     "Durchschnittliche K/D pro Map. Grün liegt über {value}, Rot darunter. Felder mit weniger als fünf Matches sind blasser.",
+  "maps.rating.describe":
+    "Durchschnittliches Rating pro Map. Grün liegt über {value}, Rot darunter. Zellen mit weniger als fünf Matches sind blasser.",
+  "maps.adr.describe":
+    "Durchschnittlicher Schaden pro Runde auf jeder Map. Grün liegt über {value}, Rot darunter. Zellen mit weniger als fünf Matches sind blasser.",
   "maps.matches.describe": "Wie oft jeder Spieler jede Map spielt. Dunkler heißt mehr Matches.",
   "maps.below": "Unter {value}",
   "maps.above": "Über {value}",
@@ -299,7 +304,17 @@ export const de: Messages = {
   "history.all": "Alle",
   "history.wins": "Siege",
   "history.losses": "Niederlagen",
+  "history.kind": "Matches",
+  "history.kind.all": "Alle Matches",
+  "history.kind.squad": "Mit dem Squad",
+  "history.kind.solo": "Ohne Squad",
+  "history.kind.close": "Knapp, bis 3 Runden",
+  "history.kind.overtime": "Verlängerung",
+  "history.kind.multi": "Mit 3K oder mehr",
+  "history.kind.carried": "Beste Spiele, Rating {rating}+",
+  "history.shown": "{shown} von {total}",
   "history.empty": "Keine Matches für diese Filter",
+  "history.reset": "Filter zurücksetzen",
   "history.caption": "Matchverlauf von {player}, {matches}",
   "history.date": "Datum",
   "history.kda": "K-D-A",

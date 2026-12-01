@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 
 import { cx } from "@/shared/lib/cx";
 import { position, type Scale } from "@/shared/lib/scale";
@@ -63,6 +63,26 @@ const linePath = (values: ReadonlyArray<number | null>, count: number, domain: [
   return path;
 };
 
+// The area under the line down to the axis, one closed piece per unbroken run
+const areaPath = (values: ReadonlyArray<number | null>, count: number, domain: [number, number]): string => {
+  const pieces: { start: string; end: string; line: string }[] = [];
+  let piece: (typeof pieces)[number] | null = null;
+  for (const [index, value] of values.entries()) {
+    if (value === null) {
+      piece = null;
+      continue;
+    }
+    const x = (xRatio(index, count) * VIEW_WIDTH).toFixed(2);
+    if (!piece) {
+      piece = { start: x, end: x, line: "" };
+      pieces.push(piece);
+    }
+    piece.line += `L${x} ${((1 - position(value, domain)) * VIEW_HEIGHT).toFixed(2)}`;
+    piece.end = x;
+  }
+  return pieces.map(({ start, end, line }) => `M${start} ${VIEW_HEIGHT}${line}L${end} ${VIEW_HEIGHT}Z`).join("");
+};
+
 // The line sample of a legend entry
 const LineKey = ({ tone }: { tone: SeriesTone | "reference" }) => {
   if (tone === "reference") {
@@ -108,6 +128,7 @@ export const ChartLegend = ({
 // SVG line chart with a crosshair, a readout above the plot and a keyboard slider
 const LineChart = ({ label, series, points, scale, format, reference = null, height = 220 }: LineChartProps) => {
   const [active, setActive] = useState<number | null>(null);
+  const glow = useId();
   const plotRef = useRef<HTMLDivElement>(null);
   const count = points.length;
   const last = Math.max(count - 1, 0);
@@ -194,6 +215,12 @@ const LineChart = ({ label, series, points, scale, format, reference = null, hei
               aria-hidden="true"
               className={styles.svg}
             >
+              <defs>
+                <linearGradient id={glow} x1="0" x2="0" y1="0" y2="1">
+                  <stop offset="0" stopColor="var(--data)" stopOpacity="0.22" />
+                  <stop offset="1" stopColor="var(--data)" stopOpacity="0" />
+                </linearGradient>
+              </defs>
               {ticks.map((tick) => {
                 const y = (1 - position(tick, domain)) * VIEW_HEIGHT;
                 return (
@@ -221,6 +248,16 @@ const LineChart = ({ label, series, points, scale, format, reference = null, hei
                   vectorEffect="non-scaling-stroke"
                 />
               ) : null}
+              {series
+                .filter((entry) => entry.tone === "data")
+                .map((entry) => (
+                  <path
+                    key={`${entry.id}-area`}
+                    className={styles.fill}
+                    d={areaPath(entry.values, count, domain)}
+                    fill={`url(#${glow})`}
+                  />
+                ))}
               {series.map((entry) => (
                 <path
                   key={entry.id}

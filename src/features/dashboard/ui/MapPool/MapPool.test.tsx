@@ -15,7 +15,7 @@ const renderPool = () => {
   const once = makePlayer({ nickname: "once", matches: [makeMatch({ map: "de_nuke", won: true, kd: 1.6 })] });
   const often = makePlayer({
     nickname: "often",
-    matches: Array.from({ length: 5 }, () => makeMatch({ map: "de_nuke", won: true, kd: 1.6 })),
+    matches: Array.from({ length: 5 }, () => makeMatch({ map: "de_nuke", won: true, kd: 1.6, rating: 0.8, adr: 95 })),
   });
   renderWithI18n(<MapPool views={viewPlayers([once, often], "20", NOW)} />);
 };
@@ -47,6 +47,20 @@ describe("MapPool", () => {
     expect(cell("often")).toHaveTextContent(/^5$/);
     expect(cell("often").style.getPropertyValue("--heat-pole")).toBe("var(--data)");
     expect(screen.getByText("More")).toBeInTheDocument();
+  });
+
+  it("switches to rating and ADR, each around its own even mark", async () => {
+    const user = userEvent.setup();
+    renderPool();
+    await user.click(screen.getByRole("radio", { name: "Rating" }));
+    expect(cell("often")).toHaveTextContent("0.80");
+    expect(cell("often").style.getPropertyValue("--heat-pole")).toBe("var(--div-negative)");
+    expect(screen.getByText(/Average rating per map. Green is above 1.00/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "ADR" }));
+    expect(cell("often")).toHaveTextContent("95");
+    expect(cell("often").style.getPropertyValue("--heat-pole")).toBe("var(--div-positive)");
+    expect(screen.getByText("Above 80")).toBeInTheDocument();
   });
 
   it("adds up the whole squad", () => {

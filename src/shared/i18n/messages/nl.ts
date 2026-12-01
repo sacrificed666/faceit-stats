@@ -85,6 +85,7 @@ export const nl: Messages = {
   "section.shared": "Samen gespeeld",
 
   "empty.range": "Geen wedstrijden in deze periode",
+  "empty.wider": "Toon de laatste {count} wedstrijden",
 
   "overview.title": "Overzicht",
   "overview.averageElo": "Gemiddelde ELO",
@@ -202,6 +203,10 @@ export const nl: Messages = {
     "Winstpercentage per map. Groen ligt boven {value}, rood eronder, grijs is gelijk. Vakken met minder dan vijf wedstrijden zijn bleker.",
   "maps.kd.describe":
     "Gemiddelde K/D per map. Groen ligt boven {value}, rood eronder. Vakken met minder dan vijf wedstrijden zijn bleker.",
+  "maps.rating.describe":
+    "Gemiddelde rating per map. Groen ligt boven {value}, rood eronder. Cellen met minder dan vijf wedstrijden zijn bleker.",
+  "maps.adr.describe":
+    "Gemiddelde schade per ronde op elke map. Groen ligt boven {value}, rood eronder. Cellen met minder dan vijf wedstrijden zijn bleker.",
   "maps.matches.describe": "Hoe vaak elke speler elke map speelt. Donkerder betekent meer wedstrijden.",
   "maps.below": "Onder {value}",
   "maps.above": "Boven {value}",
@@ -298,7 +303,17 @@ export const nl: Messages = {
   "history.all": "Alle",
   "history.wins": "Gewonnen",
   "history.losses": "Verloren",
+  "history.kind": "Wedstrijden",
+  "history.kind.all": "Alle wedstrijden",
+  "history.kind.squad": "Met de squad",
+  "history.kind.solo": "Zonder squad",
+  "history.kind.close": "Spannend, 3 rondes of minder",
+  "history.kind.overtime": "Overtime",
+  "history.kind.multi": "Met een 3K of meer",
+  "history.kind.carried": "Beste, rating {rating}+",
+  "history.shown": "{shown} van {total}",
   "history.empty": "Geen wedstrijden voor deze filters",
+  "history.reset": "Filters wissen",
   "history.caption": "Wedstrijdgeschiedenis van {player}, {matches}",
   "history.date": "Datum",
   "history.kda": "K-D-A",

@@ -3,6 +3,7 @@
 import { mapName } from "@/features/squad/model/maps";
 import { mapCells, type PlayerView } from "@/features/squad/model/squad";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { fitGrid } from "@/shared/lib/fitGrid";
 import BackdropImage from "@/shared/ui/BackdropImage/BackdropImage";
@@ -29,7 +30,7 @@ const PlayerMaps = ({ view }: PlayerMapsProps) => {
     <Section id="maps" title={t("playerMaps.title")} description={t("playerMaps.description")}>
       {cells.length === 0 ? (
         <div className={styles.panel}>
-          <EmptyState icon="map" title={t("empty.range")} />
+          <EmptyState icon="map" title={t("empty.range")} action={<WiderRange />} />
         </div>
       ) : (
         <ul className={styles.grid} style={grid.list}>
@@ -44,7 +45,9 @@ const PlayerMaps = ({ view }: PlayerMapsProps) => {
                     className={styles.image}
                   />
                   <div aria-hidden="true" className={styles.fade} />
-                  <h3 className={styles.title}>{mapName(map)}</h3>
+                  <h3 className={styles.title} translate="no">
+                    {mapName(map)}
+                  </h3>
                 </div>
                 <table className={styles.table}>
                   <caption className="visually-hidden">{t("playerMaps.caption", { map: mapName(map) })}</caption>

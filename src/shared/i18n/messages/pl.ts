@@ -121,6 +121,7 @@ export const pl: Messages = {
   "section.shared": "Wspólne",
 
   "empty.range": "Brak meczów w tym zakresie",
+  "empty.wider": "Pokaż ostatnie {count} meczów",
 
   "overview.title": "Przegląd",
   "overview.averageElo": "Średnie ELO",
@@ -251,6 +252,10 @@ export const pl: Messages = {
     "Procent wygranych na każdej mapie. Zielony oznacza powyżej {value}, czerwony poniżej, szary równo. Komórki z mniej niż pięcioma meczami są bledsze.",
   "maps.kd.describe":
     "Średnie K/D na każdej mapie. Zielony oznacza powyżej {value}, czerwony poniżej. Komórki z mniej niż pięcioma meczami są bledsze.",
+  "maps.rating.describe":
+    "Średni rating na każdej mapie. Zielony powyżej {value}, czerwony poniżej. Komórki z mniej niż pięcioma meczami są bledsze.",
+  "maps.adr.describe":
+    "Średnie obrażenia na rundę na każdej mapie. Zielony powyżej {value}, czerwony poniżej. Komórki z mniej niż pięcioma meczami są bledsze.",
   "maps.matches.describe": "Jak często każdy gracz wybiera każdą mapę. Ciemniejszy kolor oznacza więcej meczów.",
   "maps.below": "Poniżej {value}",
   "maps.above": "Powyżej {value}",
@@ -359,7 +364,17 @@ export const pl: Messages = {
   "history.all": "Wszystkie",
   "history.wins": "Wygrane",
   "history.losses": "Porażki",
+  "history.kind": "Mecze",
+  "history.kind.all": "Wszystkie mecze",
+  "history.kind.squad": "Ze składem",
+  "history.kind.solo": "Bez składu",
+  "history.kind.close": "Wyrównane, do 3 rund",
+  "history.kind.overtime": "Dogrywka",
+  "history.kind.multi": "Z 3K lub więcej",
+  "history.kind.carried": "Najlepsze, rating {rating}+",
+  "history.shown": "{shown} z {total}",
   "history.empty": "Żaden mecz nie pasuje do tych filtrów",
+  "history.reset": "Wyczyść filtry",
   "history.caption": "Historia meczów gracza {player}, {matches}",
   "history.date": "Data",
   "history.kda": "K-D-A",

@@ -11,6 +11,8 @@ import { isLocale, LOCALES } from "@/shared/i18n/locales";
 import { getI18n, getMessages } from "@/shared/i18n/server";
 import { BOOT_SCRIPT } from "@/shared/lib/boot";
 import { isIndexable, SITE, siteUrl } from "@/shared/lib/site";
+import PointerGlow from "@/shared/ui/PointerGlow/PointerGlow";
+import PressLight from "@/shared/ui/PressLight/PressLight";
 import QueryReady from "@/shared/ui/QueryReady/QueryReady";
 import Footer from "@/widgets/Footer/Footer";
 import Header from "@/widgets/Header/Header";
@@ -81,6 +83,8 @@ const LocaleLayout = async ({ children, params }: LayoutProps<"/[locale]">) => {
           <OfflineNotice />
           <ServiceWorker />
           <QueryReady />
+          <PointerGlow />
+          <PressLight />
         </I18nProvider>
       </body>
     </html>

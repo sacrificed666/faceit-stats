@@ -39,6 +39,8 @@ describe("ComparePage", () => {
     const summary = screen.getByRole("region", { name: "Players to compare" });
     expect(within(summary).getByText("2 matches, 1-1")).toBeInTheDocument();
     expect(within(summary).getByText("Never")).toBeInTheDocument();
+    const shares = [...summary.querySelectorAll<HTMLElement>("dd > [aria-hidden='true'] > span")];
+    expect(shares.map((share) => share.style.inlineSize)).toEqual(["50%"]);
   });
 
   it("swaps the players and keeps the address in sync", async () => {

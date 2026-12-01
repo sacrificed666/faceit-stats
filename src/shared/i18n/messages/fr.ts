@@ -85,6 +85,7 @@ export const fr: Messages = {
   "section.shared": "En commun",
 
   "empty.range": "Aucun match sur cette période",
+  "empty.wider": "Voir les {count} derniers matchs",
 
   "overview.title": "Aperçu",
   "overview.averageElo": "ELO moyen",
@@ -204,6 +205,10 @@ export const fr: Messages = {
     "Taux de victoire par carte. Le vert est au-dessus de {value}, le rouge en dessous, le gris à égalité. Les cases de moins de cinq matchs sont plus pâles.",
   "maps.kd.describe":
     "K/D moyen par carte. Le vert est au-dessus de {value}, le rouge en dessous. Les cases de moins de cinq matchs sont plus pâles.",
+  "maps.rating.describe":
+    "Note moyenne par carte. Vert au-dessus de {value}, rouge en dessous. Les cases de moins de cinq matchs sont plus pâles.",
+  "maps.adr.describe":
+    "Dégâts moyens par manche sur chaque carte. Vert au-dessus de {value}, rouge en dessous. Les cases de moins de cinq matchs sont plus pâles.",
   "maps.matches.describe":
     "La fréquence à laquelle chaque joueur joue chaque carte. Plus foncé signifie plus de matchs.",
   "maps.below": "Moins de {value}",
@@ -303,7 +308,17 @@ export const fr: Messages = {
   "history.all": "Tous",
   "history.wins": "Victoires",
   "history.losses": "Défaites",
+  "history.kind": "Matchs",
+  "history.kind.all": "Tous les matchs",
+  "history.kind.squad": "Avec l’escouade",
+  "history.kind.solo": "Sans l’escouade",
+  "history.kind.close": "Serrés, 3 manches ou moins",
+  "history.kind.overtime": "Prolongations",
+  "history.kind.multi": "Avec un 3K ou plus",
+  "history.kind.carried": "Meilleurs, note {rating}+",
+  "history.shown": "{shown} sur {total}",
   "history.empty": "Aucun match ne correspond à ces filtres",
+  "history.reset": "Réinitialiser les filtres",
   "history.caption": "Historique des matchs de {player}, {matches}",
   "history.date": "Date",
   "history.kda": "K-D-A",

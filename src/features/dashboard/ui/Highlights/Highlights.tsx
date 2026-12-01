@@ -80,7 +80,7 @@ const MatchContext = ({ match }: { match: Match }) => (
   <>
     <ResultBadge won={match.won} score={`${match.teamScore}:${match.opponentScore}`} size="sm" />
     <MapThumb map={match.map} size="xs" />
-    <span>{mapName(match.map)}</span>
+    <span translate="no">{mapName(match.map)}</span>
     <span aria-hidden="true">·</span>
     <LocalDate timestamp={match.finishedAt} format="short" />
   </>

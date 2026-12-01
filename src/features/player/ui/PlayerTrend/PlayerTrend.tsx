@@ -14,6 +14,7 @@ import { ROLLING_WINDOW, trendSeries, type PlayerView } from "@/features/squad/m
 import MapThumb from "@/features/squad/ui/MapThumb/MapThumb";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import ResultBadge from "@/features/squad/ui/ResultBadge/ResultBadge";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useTimeZone } from "@/shared/hooks/useClient";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { niceScale } from "@/shared/lib/scale";
@@ -67,7 +68,7 @@ const PlayerTrend = ({ view, averages }: PlayerTrendProps) => {
     >
       <div className={styles.panel}>
         {trend.matches.length === 0 ? (
-          <EmptyState icon="chart" title={t("empty.range")} />
+          <EmptyState icon="chart" title={t("empty.range")} action={<WiderRange />} />
         ) : (
           <>
             <ChartLegend series={series} reference={t("trends.squadAverageValue", { value: show(average) })} />

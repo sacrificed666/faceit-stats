@@ -68,6 +68,16 @@ Focus is always visible: a 2 px accent outline with an offset, and a ring around
 
 The layout reflows down to **320 px**, the width of a 1280 px window zoomed to 400 %, without horizontal page scrolling (WCAG 1.4.10). Wide tables scroll inside their card with the player column pinned, the range toolbar wraps onto a second row, and text can be zoomed to 200 % without losing content.
 
+## 📐 Guidelines followed
+
+The interface is held to a few published guidelines beyond the automated checks:
+
+- ♿ [WCAG 2.2](https://www.w3.org/WAI/standards-guidelines/wcag/new-in-22/) AA: targets of at least 24 px (2.5.8), stretched toward a finger's 44 px on touch screens with an invisible `touch-reach` area; focus never hidden under a fixed or sticky bar (2.4.11), kept clear by `scroll-padding`.
+- 📝 Errors in forms as [NN/g](https://www.nngroup.com/articles/errors-forms-design-guidelines/) and [Baymard](https://baymard.com/blog/inline-form-validation) advise: nothing is called wrong before it could be finished, a save is never greyed out, and a refused save says what is missing next to the form and takes the focus to the field.
+- 🧭 The [Web Interface Guidelines](https://vercel.com/design/guidelines): `touch-action: manipulation`, text fields of at least 16 px on touch screens so iOS does not zoom, `translate="no"` on names, an ellipsis (…) in fields that wait for typing, typographic apostrophes, balanced headings, and motion on `transform`, `translate`, `opacity` or a clip rather than on layout.
+- 🎚️ Ranking bars take their length from a rounded `clip-path`, and nicknames and map names carry `translate="no"`.
+- 🧭 [NN/g empty states](https://www.nngroup.com/videos/empty-states-in-application-design-guidelines/): an empty range offers a wider one, empty filters a reset; numbers in tables end at the right of their column.
+
 ## ✅ How it is checked
 
 - 🤖 **axe-core** runs in the end-to-end tests on the overview, a player page, the comparison and the 404 page in English, Ukrainian, Polish and Dutch, in light and dark mode, with the full effects of Apple devices and with the settings open, on desktop and phone screens, with no violations. Two rules that axe leaves off by default are switched on: `label-content-name-mismatch` and `target-size`, which asks for 24 × 24 px targets or enough room around smaller ones (WCAG 2.2, 2.5.8).

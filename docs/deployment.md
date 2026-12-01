@@ -22,6 +22,7 @@ flowchart LR
 
 | Job                  | Workflow          | What it does                                                                                                                                                                                                                                                            |
 | -------------------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🧭 Changes           | `ci.yml`          | Lists the files a run touches; when only `docs/`, the README, the licence or the issue forms changed, Build, E2E and Docker are skipped, which branch protection counts as passed                                                                                       |
 | 🔍 Verify            | `ci.yml`          | Install, registry signatures, a changelog section for the current version, Oxlint, no em or en dashes, Oxfmt, types, unit tests with coverage, a coverage summary and the HTML report                                                                                   |
 | 🛠️ Build             | `ci.yml`          | `next build` without FACEIT credentials, then `scripts/build-report.mjs` checks every language, the 404 page, sitemap, robots, icons and security headers and reports the bundle size                                                                                   |
 | 🎭 E2E               | `ci.yml`          | Two parallel jobs, each with its browser from a cache keyed by the Playwright version, build against the mock FACEIT API: Chromium on desktop and phone with the Lighthouse budget, and WebKit. Axe, forced colours and reflow run in both, and each uploads its report |
@@ -34,7 +35,7 @@ flowchart LR
 | 📡 Monitor           | `monitor.yml`     | Checks the live site and its Lighthouse scores once `MONITOR_URL` is set, see [Monitoring](#-monitoring)                                                                                                                                                                |
 | 🏷️ Release           | `release.yml`     | On a `v*.*.*` tag: checks that the tag matches `package.json` and sits on `main`, then publishes the GitHub release with the notes from `CHANGELOG.md` and the Docker image to GitHub Packages                                                                          |
 
-The build job proves that the app builds without secrets: with no key, every page prerenders the setup screen.
+The build job proves that the app builds without secrets: with no key, every page prerenders the setup screen. The end-to-end jobs build again against the mock API, since the squad pages prerender with its data. Older runs of a pull request or of `development` are cancelled by a newer push, and every `npm ci` skips the audit and funding notices and prefers the npm cache.
 
 - 🗃️ The build and both end-to-end jobs keep `.next/cache/turbopack` between runs with `actions/cache`, keyed by the lockfile and the sources, so a build only recompiles what changed. The fetch cache is left out, so a build never reuses old API answers.
 
