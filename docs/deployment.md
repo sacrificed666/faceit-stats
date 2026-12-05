@@ -125,7 +125,7 @@ make status                  # which environments are running
 Every release also publishes the production image to GitHub Packages, for amd64 and arm64, with build provenance and an SBOM:
 
 ```bash
-docker run --rm --publish 3000:3000 --env FACEIT_API_KEY=your-key --env FACEIT_PLAYERS=anna,bohdan ghcr.io/sacrificed666/faceit-stats:1.1.1
+docker run --rm --publish 3000:3000 --env FACEIT_API_KEY=your-key --env FACEIT_PLAYERS=anna,bohdan ghcr.io/sacrificed666/faceit-stats:1.2.0
 ```
 
 The image is built with `APP_ENV=production` and prerenders the squad of the repository settings; at run time it needs the key and the players again to refresh the data.

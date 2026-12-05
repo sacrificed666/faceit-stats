@@ -4,6 +4,8 @@ All notable changes to FACEIT Stats are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
 ### Added
 
 - 📺 A new look in the voice of a CS2 broadcast: page and section titles and big figures in heavy italic capitals, labels in small capitals, panels, buttons and bars with cut corners and a fine edge drawn inside, slanted orange stripes, and chosen tabs marked by an orange bar underneath. Nicknames keep their case.
@@ -130,7 +132,8 @@ The first release.
 - 🪝 Git hooks and CI checks for formatting, one-line comments, em and en dashes, Conventional Commits and pull request titles.
 - 🛠️ A Makefile with a coloured, grouped `make help`: setup that creates `.env` from `.env.example`, the dev server, checks, end-to-end tests, every Docker environment and a sync of the files the three apps share.
 
-[Unreleased]: https://github.com/sacrificed666/faceit-stats/compare/v1.1.1...HEAD
+[Unreleased]: https://github.com/sacrificed666/faceit-stats/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/sacrificed666/faceit-stats/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/sacrificed666/faceit-stats/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/sacrificed666/faceit-stats/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/sacrificed666/faceit-stats/releases/tag/v1.0.0
