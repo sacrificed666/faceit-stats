@@ -62,6 +62,9 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "assets.faceit-cdn.net", pathname: "/**" },
     ],
     qualities: [75],
+    // The widest picture is a map card: half the 80rem layout on a 2x screen
+    imageSizes: [32, 48, 64, 96, 128, 256, 384],
+    deviceSizes: [640, 828, 1080, 1280],
   },
   async headers() {
     return [

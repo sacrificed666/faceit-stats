@@ -1,0 +1,18 @@
+@use "@/shared/styles/mixins" as *;
+
+// Phones sort through a list; from md the table sorts by its headers
+.sort {
+  width: 13rem;
+  max-width: 100%;
+
+  @include below(sm) {
+    width: auto;
+    flex: 1 1 10rem;
+  }
+}
+
+.phoneOnly {
+  @include from(md) {
+    display: none;
+  }
+}

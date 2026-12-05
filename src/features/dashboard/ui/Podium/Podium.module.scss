@@ -1,0 +1,192 @@
+@use "@/shared/styles/mixins" as *;
+
+.podium {
+  display: flex;
+  min-width: 0;
+}
+
+// Second, first and third side by side, all standing on one line
+.steps {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+
+  @include from(sm) {
+    gap: 0.75rem;
+  }
+}
+
+// A step of the podium; the whole step is the link to the player
+.step {
+  @include chamfer-surface(1rem, var(--step-fill, var(--surface)));
+
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 9.5rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 0.375rem;
+  padding: 0.75rem 0.625rem;
+  transition: --edge var(--duration) var(--ease);
+
+  @include from(sm) {
+    gap: 0.5rem;
+    padding: 1.125rem 0.875rem;
+  }
+
+  @include hover {
+    --edge: rgb(var(--accent-rgb) / 0.4);
+  }
+
+  &:has(a:focus-visible) {
+    @include chamfer-focus;
+  }
+}
+
+// The first step stands tallest in the middle, warmed by the accent
+.first {
+  --step-fill: linear-gradient(160deg, rgb(var(--accent-rgb) / 0.24), var(--surface) 62%);
+  --ring: var(--accent);
+
+  order: 2;
+  min-height: 11rem;
+
+  @include from(sm) {
+    min-height: 15.5rem;
+  }
+}
+
+.second {
+  --ring: var(--ink-secondary);
+
+  order: 1;
+  min-height: 10rem;
+
+  @include from(sm) {
+    min-height: 13.75rem;
+  }
+}
+
+.third {
+  --ring: #b0703f;
+
+  order: 3;
+
+  @include from(sm) {
+    min-height: 12.5rem;
+  }
+}
+
+// The place as a large outlined numeral in the corner
+.numeral {
+  position: absolute;
+  top: 0.25rem;
+  right: 0.5rem;
+  color: transparent;
+  font-size: 2.5rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--ring), transparent 35%);
+
+  @include from(sm) {
+    right: 0.75rem;
+    font-size: 3.75rem;
+  }
+
+  @media (forced-colors: active) {
+    color: CanvasText;
+    -webkit-text-stroke: 0;
+  }
+}
+
+// The ring outranks the avatar's own edge, whatever order the modules load in
+.step .avatar {
+  box-shadow:
+    0 0 0 2px var(--surface),
+    0 0 0 4px var(--ring);
+}
+
+.name {
+  min-width: 0;
+  color: var(--ink);
+  font-weight: 800;
+
+  @include transition-colors;
+
+  // Under the pointer the step's name takes the accent, like other player links
+  @include can-hover {
+    .step:hover & {
+      color: var(--accent-text);
+    }
+  }
+
+  @include text(sm);
+
+  @include from(sm) {
+    @include text(base);
+  }
+}
+
+// The link covers the step
+.link {
+  display: block;
+
+  @include truncate;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  &:focus-visible {
+    outline: none;
+  }
+}
+
+.elo {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.figure {
+  color: var(--ink);
+  font-size: 1.125rem;
+  font-style: italic;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+
+  @include from(sm) {
+    font-size: 1.5rem;
+  }
+}
+
+// The rating moves under its label on the narrowest phones
+.rating {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.375rem;
+  font-weight: 700;
+
+  @include text(sm);
+}
+
+.label {
+  @include label-caps;
+}
+
+// The latest results need the room of a wider step
+.form {
+  display: none;
+
+  @include from(sm) {
+    display: block;
+  }
+}

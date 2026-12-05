@@ -64,6 +64,22 @@ describe("boot script", () => {
     window.history.replaceState(null, "", "/en/compare?a=anna&b=bohdan");
     boot();
     expect(document.documentElement.dataset.pending).toBe("");
+
+    delete document.documentElement.dataset.pending;
+    window.history.replaceState(null, "", "/en?lineup=anna,bohdan");
+    boot();
+    expect(document.documentElement.dataset.pending).toBe("");
+  });
+
+  it("renders every section while the browser scrolls to a section in the address", () => {
+    window.history.replaceState(null, "", "/en#maps");
+    boot();
+    expect(document.documentElement.dataset.jumping).toBe("");
+    delete document.documentElement.dataset.jumping;
+
+    window.history.replaceState(null, "", "/en");
+    boot();
+    expect(document.documentElement.dataset.jumping).toBeUndefined();
   });
 
   it("formats dates in the page language and the reader's time zone", async () => {

@@ -48,3 +48,21 @@ export const activityFeed = (members: readonly SquadMember[]): FeedEntry[] => {
   for (const entry of entries.values()) entry.sides.sort(bySize);
   return [...entries.values()].toSorted((a, b) => b.finishedAt - a.finishedAt);
 };
+
+export interface FeedFilter {
+  playerId: string | null;
+  map: string | null;
+  together: boolean;
+}
+
+// How many squad members played a match, on either side
+export const playersIn = (entry: FeedEntry): number => entry.sides.reduce((sum, side) => sum + side.players.length, 0);
+
+// The matches of a player, on a map, or only those several squad members played
+export const filterFeed = (feed: readonly FeedEntry[], { playerId, map, together }: FeedFilter): FeedEntry[] =>
+  feed.filter(
+    (entry) =>
+      (playerId === null || entry.sides.some((side) => side.players.some((player) => player.playerId === playerId))) &&
+      (map === null || entry.map === map) &&
+      (!together || playersIn(entry) > 1),
+  );

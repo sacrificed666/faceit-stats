@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { longestWinStreak, matchRecord, mostAces, type MatchRecordKind } from "@/features/dashboard/model/records";
 import { mapName } from "@/features/squad/model/maps";
@@ -11,7 +11,6 @@ import PlayerName from "@/features/squad/ui/PlayerName/PlayerName";
 import ResultBadge from "@/features/squad/ui/ResultBadge/ResultBadge";
 import type { MessageKey } from "@/shared/i18n/translate";
 import { useI18n } from "@/shared/i18n/useI18n";
-import { fitGrid } from "@/shared/lib/fitGrid";
 import type { Formatter } from "@/shared/lib/format";
 import { faceitMatchUrl } from "@/shared/lib/urls";
 import EmptyState from "@/shared/ui/EmptyState/EmptyState";
@@ -37,40 +36,44 @@ const MATCH_RECORDS: ReadonlyArray<{
   { kind: "mvps", title: "records.mvps", icon: "star", format: (format, value) => format.integer(value) },
 ];
 
-interface RecordCardProps {
+interface RecordRowProps {
   title: string;
   icon: IconName;
   value: string;
+  // A word under the figure, such as wins, so the figure stays short
+  unit?: string;
   player: Player;
   match?: Match;
-  style?: CSSProperties;
   children?: ReactNode;
 }
 
-// One record: what it is, the value, who set it and a link to the match room
-const RecordCard = ({ title, icon, value, player, match, style, children }: RecordCardProps) => {
+// One record: what, who and where, the value and the match room
+const RecordRow = ({ title, icon, value, unit, player, match, children }: RecordRowProps) => {
   const { t } = useI18n();
   return (
-    <li className={styles.card} style={style}>
-      <div className={styles.heading}>
-        <p className={styles.title}>
-          <span className={styles.icon}>
-            <Icon name={icon} size={15} />
-          </span>
-          {title}
-        </p>
-        {match ? (
-          <ExternalLink
-            href={faceitMatchUrl(match.id)}
-            label={t("activity.roomFor", { map: mapName(match.map) })}
-            variant="icon"
-            className={styles.room}
-          />
-        ) : null}
+    <li className={styles.row}>
+      <span className={styles.icon}>
+        <Icon name={icon} size={15} />
+      </span>
+      <div className={styles.what}>
+        <p className={styles.title}>{title}</p>
+        <PlayerName player={player} size={22} />
+        {children ? <div className={styles.context}>{children}</div> : null}
       </div>
-      <p className={styles.value}>{value}</p>
-      <PlayerName player={player} size={26} />
-      {children ? <div className={styles.context}>{children}</div> : null}
+      <p className={styles.figure}>
+        <span className={styles.value}>{value}</span>
+        {unit ? <span className={styles.unit}>{` ${unit}`}</span> : null}
+      </p>
+      {match ? (
+        <ExternalLink
+          href={faceitMatchUrl(match.id)}
+          label={t("activity.roomFor", { map: mapName(match.map) })}
+          variant="icon"
+          className={styles.room}
+        />
+      ) : (
+        <span aria-hidden="true" />
+      )}
     </li>
   );
 };
@@ -90,7 +93,7 @@ interface HighlightsProps {
   views: readonly PlayerView[];
 }
 
-// The best single matches and streaks of the squad in the range
+// The best single matches and streaks of the squad in the range, as one list
 const Highlights = ({ views }: HighlightsProps) => {
   const { t, format } = useI18n();
   const players = playerById(views);
@@ -105,8 +108,6 @@ const Highlights = ({ views }: HighlightsProps) => {
   const aces = mostAces(squad);
   const acePlayer = aces ? players.get(aces.playerId) : undefined;
   const empty = records.length === 0 && !streakPlayer && !acePlayer;
-  const count = records.length + (streak && streakPlayer ? 1 : 0) + (aces && acePlayer ? 1 : 0);
-  const grid = fitGrid(count, { sm: [2], lg: [3, 4], xl: [4] });
 
   return (
     <Section id="records" title={t("records.title")} description={t("records.description")}>
@@ -115,11 +116,10 @@ const Highlights = ({ views }: HighlightsProps) => {
           <EmptyState icon="trophy" title={t("records.empty")} />
         </div>
       ) : (
-        <ul className={styles.grid} style={grid.list}>
-          {records.map(({ definition, record, player }, index) => (
-            <RecordCard
+        <ul className={styles.list}>
+          {records.map(({ definition, record, player }) => (
+            <RecordRow
               key={definition.kind}
-              style={grid.item(index)}
               title={t(definition.title)}
               icon={definition.icon}
               value={definition.format(format, record.value)}
@@ -127,29 +127,29 @@ const Highlights = ({ views }: HighlightsProps) => {
               match={record.match}
             >
               <MatchContext match={record.match} />
-            </RecordCard>
+            </RecordRow>
           ))}
           {streak && streakPlayer ? (
-            <RecordCard
-              style={grid.item(records.length)}
+            <RecordRow
               title={t("records.streak")}
               icon="flame"
-              value={t("count.wins", { count: streak.value })}
+              value={format.integer(streak.value)}
+              unit={t("unit.wins", { count: streak.value })}
               player={streakPlayer}
             >
               <span>{t("records.streakHint")}</span>
-            </RecordCard>
+            </RecordRow>
           ) : null}
           {aces && acePlayer ? (
-            <RecordCard
-              style={grid.item(count - 1)}
+            <RecordRow
               title={t("records.aces")}
               icon="medal"
-              value={t("count.aces", { count: aces.value })}
+              value={format.integer(aces.value)}
+              unit={t("unit.aces", { count: aces.value })}
               player={acePlayer}
             >
               <span>{t("records.acesHint")}</span>
-            </RecordCard>
+            </RecordRow>
           ) : null}
         </ul>
       )}

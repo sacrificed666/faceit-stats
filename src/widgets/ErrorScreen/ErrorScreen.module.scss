@@ -19,7 +19,7 @@
   height: 3rem;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
+  border-radius: 0.25rem;
   background-color: var(--bad-soft);
   box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--bad) 30%, transparent);
   color: var(--bad);
@@ -31,10 +31,11 @@
   gap: 0.5rem;
 }
 
+// The title in the heavy italic capitals of every page
 .title {
+  @include display;
+
   color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.025em;
 
   @include text("3xl");
 

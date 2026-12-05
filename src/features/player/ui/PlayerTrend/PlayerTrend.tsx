@@ -17,7 +17,7 @@ import ResultBadge from "@/features/squad/ui/ResultBadge/ResultBadge";
 import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useTimeZone } from "@/shared/hooks/useClient";
 import { useI18n } from "@/shared/i18n/useI18n";
-import { niceScale } from "@/shared/lib/scale";
+import { robustScale } from "@/shared/lib/scale";
 import DataTable from "@/shared/ui/DataTable/DataTable";
 import EmptyState from "@/shared/ui/EmptyState/EmptyState";
 import LineChart, { ChartLegend } from "@/shared/ui/LineChart/LineChart";
@@ -40,7 +40,7 @@ const PlayerTrend = ({ view, averages }: PlayerTrendProps) => {
   const definition = METRICS[metric];
   const trend = trendSeries(view.matches, metric);
   const average = averages[metric];
-  const scale = niceScale([...trend.perMatch, average], 4);
+  const scale = robustScale(trend.perMatch, [average, ...trend.rolling], 4);
   // A value formatted for the metric
   const show = (value: number) => formatMetric(format, metric, value);
   const rolling = t("trends.rolling", { count: ROLLING_WINDOW });

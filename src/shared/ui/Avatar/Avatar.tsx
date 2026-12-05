@@ -19,7 +19,7 @@ interface AvatarProps {
   eager?: boolean;
 }
 
-// A round avatar that never shrinks and falls back to the initial
+// A round avatar at 1x and 2x that never shrinks and falls back to the initial
 const Avatar = ({ src, name, size = 40, phoneSize, ring = "line", className, eager = false }: AvatarProps) => {
   const [failed, setFailed] = useState<string | null>(null);
   const style = { width: size, height: size, "--avatar-phone": phoneSize ? `${phoneSize}px` : undefined };
@@ -46,7 +46,6 @@ const Avatar = ({ src, name, size = 40, phoneSize, ring = "line", className, eag
       alt=""
       width={size}
       height={size}
-      sizes={`${size}px`}
       loading={eager ? "eager" : "lazy"}
       onError={() => setFailed(src)}
       style={style}

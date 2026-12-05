@@ -36,7 +36,7 @@ Green and red match the rest of the site, where wins and positive differences ar
 
 ### 🎮 Why are some matches missing?
 
-Only **5v5** matches count; Wingman, 1v1 and other modes are left out. FACEIT also returns at most the last 100 matches per player, so 100 is the largest range, and a 90-day range of a very active player ends at their 100th match.
+Only **5v5** matches count; Wingman, 1v1 and other modes are left out. FACEIT also returns at most the last 100 matches per player, so 100 is the largest match range, and a long day range of a very active player ends at their 100th match.
 
 ### 🤝 How are duos found?
 

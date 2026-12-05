@@ -46,6 +46,12 @@ const TONES: Record<SeriesTone, { stroke: string; width: number; dot: string }> 
 // Horizontal position of a point, from 0 to 1
 const xRatio = (index: number, count: number): number => (count <= 1 ? 0.5 : index / (count - 1));
 
+// A value held inside the domain, so a rare peak runs along the top edge
+const clamp = (value: number, [min, max]: [number, number]): number => Math.min(Math.max(value, min), max);
+
+// The vertical place of a value in the plot, from 0 at the top to 1 at the bottom
+const yRatio = (value: number, domain: [number, number]): number => 1 - position(clamp(value, domain), domain);
+
 // An SVG path through the values, with gaps where a value is missing
 const linePath = (values: ReadonlyArray<number | null>, count: number, domain: [number, number]): string => {
   let path = "";
@@ -56,7 +62,7 @@ const linePath = (values: ReadonlyArray<number | null>, count: number, domain: [
       return;
     }
     const x = xRatio(index, count) * VIEW_WIDTH;
-    const y = (1 - position(value, domain)) * VIEW_HEIGHT;
+    const y = yRatio(value, domain) * VIEW_HEIGHT;
     path += `${drawing ? "L" : "M"}${x.toFixed(2)} ${y.toFixed(2)}`;
     drawing = true;
   });
@@ -77,7 +83,7 @@ const areaPath = (values: ReadonlyArray<number | null>, count: number, domain: [
       piece = { start: x, end: x, line: "" };
       pieces.push(piece);
     }
-    piece.line += `L${x} ${((1 - position(value, domain)) * VIEW_HEIGHT).toFixed(2)}`;
+    piece.line += `L${x} ${(yRatio(value, domain) * VIEW_HEIGHT).toFixed(2)}`;
     piece.end = x;
   }
   return pieces.map(({ start, end, line }) => `M${start} ${VIEW_HEIGHT}${line}L${end} ${VIEW_HEIGHT}Z`).join("");
@@ -91,15 +97,29 @@ const LineKey = ({ tone }: { tone: SeriesTone | "reference" }) => {
   return <span aria-hidden="true" className={cx(styles.key, TONES[tone].dot)} />;
 };
 
-// A label under the chart, as a date when the point has a time
-const AxisLabel = ({ point, align = "start" }: { point: ChartPoint; align?: "start" | "end" }) => {
+// A label under the chart: day and month within a year, else month and year
+const AxisLabel = ({
+  point,
+  align = "start",
+  short = false,
+}: {
+  point: ChartPoint;
+  align?: "start" | "end";
+  short?: boolean;
+}) => {
   const className = cx(styles.axisLabel, align === "end" && styles.axisEnd);
   return point.timestamp === undefined ? (
     <span className={className}>{point.label}</span>
   ) : (
-    <LocalDate timestamp={point.timestamp} className={className} />
+    <LocalDate timestamp={point.timestamp} format={short ? "short" : "monthYear"} className={className} />
   );
 };
+
+// Whether two points fall in one year, so their dates can leave it out
+const sameYear = (first?: ChartPoint, final?: ChartPoint): boolean =>
+  first?.timestamp !== undefined &&
+  final?.timestamp !== undefined &&
+  new Date(first.timestamp).getUTCFullYear() === new Date(final.timestamp).getUTCFullYear();
 
 // Legend of the series and the reference line
 export const ChartLegend = ({
@@ -271,6 +291,20 @@ const LineChart = ({ label, series, points, scale, format, reference = null, hei
                 />
               ))}
             </svg>
+            {series.flatMap((entry) =>
+              entry.values.flatMap((value, index) =>
+                value !== null && value > domain[1]
+                  ? [
+                      <span
+                        key={`${entry.id}-peak-${String(index)}`}
+                        aria-hidden="true"
+                        className={cx(styles.peak, entry.tone === "data" && styles.peakData)}
+                        style={{ left: `${xRatio(index, count) * 100}%` }}
+                      />,
+                    ]
+                  : [],
+              ),
+            )}
             {count === 1 && !point
               ? series.flatMap((entry) => {
                   const value = entry.values[0] ?? null;
@@ -281,7 +315,7 @@ const LineChart = ({ label, series, points, scale, format, reference = null, hei
                           key={entry.id}
                           aria-hidden="true"
                           className={cx(styles.dot, styles.single, TONES[entry.tone].dot)}
-                          style={{ top: `${(1 - position(value, domain)) * 100}%` }}
+                          style={{ top: `${yRatio(value, domain) * 100}%` }}
                         />,
                       ];
                 })
@@ -294,7 +328,7 @@ const LineChart = ({ label, series, points, scale, format, reference = null, hei
                     key={entry.id}
                     aria-hidden="true"
                     className={cx(styles.dot, TONES[entry.tone].dot)}
-                    style={{ left: `${left}%`, top: `${(1 - position(value, domain)) * 100}%` }}
+                    style={{ left: `${left}%`, top: `${yRatio(value, domain) * 100}%` }}
                   />
                 ))}
                 <div aria-hidden="true" className={cx(styles.readout, readoutAlign)} style={{ left: `${left}%` }}>
@@ -323,8 +357,8 @@ const LineChart = ({ label, series, points, scale, format, reference = null, hei
         </div>
         <span />
         <div aria-hidden="true" className={styles.axis}>
-          {first ? <AxisLabel point={first} /> : null}
-          {count > 1 && final ? <AxisLabel point={final} align="end" /> : null}
+          {first ? <AxisLabel point={first} short={sameYear(first, final)} /> : null}
+          {count > 1 && final ? <AxisLabel point={final} align="end" short={sameYear(first, final)} /> : null}
         </div>
       </div>
     </figure>

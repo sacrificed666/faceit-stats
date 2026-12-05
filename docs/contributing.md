@@ -51,23 +51,23 @@ Styles, configuration, Dockerfiles and workflows follow the same convention: mix
 
 ### 🧭 Where code goes
 
-| You are adding…                     | Put it in                                                                 |
-| ----------------------------------- | ------------------------------------------------------------------------- |
-| A FACEIT endpoint                   | `src/shared/api/faceit.ts`                                                |
-| A field from a FACEIT response      | `src/features/squad/api/parse.ts` and `src/features/squad/model/types.ts` |
-| A statistic or rule about players   | A pure function in `src/features/squad/model/`                            |
-| A section of the squad overview     | `src/features/dashboard/ui/`                                              |
-| A section of the player page        | `src/features/player/ui/`                                                 |
-| A section of the compare page       | `src/features/compare/ui/`                                                |
-| Something every page shows          | `src/features/squad/ui/`                                                  |
-| Metadata, structured data, a card   | `src/features/seo/`                                                       |
-| Part of the header or footer        | `src/widgets/Header/` or `src/widgets/Footer/`                            |
-| A building block without squad data | `src/shared/ui/`                                                          |
-| A formatter or a generic helper     | `src/shared/lib/`                                                         |
-| Browser state                       | A hook in `src/shared/hooks/`, or in a feature's `model/`                 |
-| A text                              | Every catalog in `src/shared/i18n/messages/`                              |
-| A language                          | See [Localization](./i18n.md#-adding-a-language)                          |
-| A browser scenario                  | `e2e/*.spec.ts`, with data in `e2e/faceit-api.ts`                         |
+| You are adding…                              | Put it in                                                                 |
+| -------------------------------------------- | ------------------------------------------------------------------------- |
+| A FACEIT endpoint                            | `src/shared/api/faceit.ts`                                                |
+| A field from a FACEIT response               | `src/features/squad/api/parse.ts` and `src/features/squad/model/types.ts` |
+| A statistic or rule about players            | A pure function in `src/features/squad/model/`                            |
+| A section of the stats, maps or matches page | `src/features/dashboard/ui/`                                              |
+| A section of the player page                 | `src/features/player/ui/`                                                 |
+| A section of the compare page                | `src/features/compare/ui/`                                                |
+| Something every page shows                   | `src/features/squad/ui/`                                                  |
+| Metadata, structured data, a card            | `src/features/seo/`                                                       |
+| Part of the header or footer                 | `src/widgets/Header/` or `src/widgets/Footer/`                            |
+| A building block without squad data          | `src/shared/ui/`                                                          |
+| A formatter or a generic helper              | `src/shared/lib/`                                                         |
+| Browser state                                | A hook in `src/shared/hooks/`, or in a feature's `model/`                 |
+| A text                                       | Every catalog in `src/shared/i18n/messages/`                              |
+| A language                                   | See [Localization](./i18n.md#-adding-a-language)                          |
+| A browser scenario                           | `e2e/*.spec.ts`, with data in `e2e/faceit-api.ts`                         |
 
 > [!WARNING]
 > `shared` must not import from `features`, `widgets` or `app`, and `features` must not import from `widgets` or `app`. Oxlint fails the build otherwise; move the code down a layer or pass the data in as props.

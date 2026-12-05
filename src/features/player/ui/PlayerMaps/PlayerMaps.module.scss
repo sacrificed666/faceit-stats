@@ -17,18 +17,21 @@
 .card {
   @include panel;
 
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
 
-// The map picture fades into the card under its name
+// The map picture fades into the card under its name and the matches played
 .cover {
   position: relative;
   isolation: isolate;
   display: flex;
-  height: 4rem;
+  height: 4.5rem;
   align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
   padding: 0 1rem 0.5rem;
   background-color: var(--inset);
 }
@@ -45,12 +48,24 @@
   background-image: var(--image-fade);
 }
 
+// The map's name in the voice of the titles; room on the right for the slant
 .title {
-  color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  @include display;
 
-  @include text(lg);
+  min-width: 0;
+  padding-right: 0.15em;
+  color: var(--ink);
+  line-height: 1.1;
+
+  @include truncate;
+  @include text(xl);
+}
+
+.count {
+  flex-shrink: 0;
+  padding-bottom: 0.1875rem;
+
+  @include label-caps;
 }
 
 .table {
@@ -61,8 +76,7 @@
 }
 
 .columns {
-  color: var(--ink-muted);
-  font-size: 0.6875rem;
+  @include label-caps;
 }
 
 .gutter {
@@ -70,8 +84,7 @@
 }
 
 .column {
-  padding: 0.625rem 0.375rem 0.25rem;
-  font-weight: 600;
+  padding: 0.75rem 0.5rem 0.25rem;
   text-align: right;
 
   &:last-child {
@@ -79,9 +92,9 @@
   }
 }
 
+// The range in big figures with the change to all time under each
 .range {
-  color: var(--ink);
-  font-weight: 700;
+  border-bottom: 1px solid var(--line);
 }
 
 .allTime {
@@ -90,36 +103,81 @@
 
 .label {
   padding-left: 1rem;
-  font-weight: 600;
+  color: var(--ink-secondary);
+  font-weight: 700;
   text-align: left;
+  vertical-align: top;
 
   @include text(xs);
 
   .range & {
-    padding-block: 0.25rem;
-    color: var(--ink-secondary);
+    padding-top: 0.625rem;
   }
 
   .allTime & {
-    padding-top: 0.25rem;
-    padding-bottom: 0.75rem;
+    padding-block: 0.5rem 0.875rem;
+    color: var(--ink-muted);
   }
 }
 
+.labelCount {
+  display: block;
+  font-weight: 500;
+}
+
 .value {
-  padding-inline: 0.375rem;
+  padding-inline: 0.5rem;
   text-align: right;
+  vertical-align: top;
 
   .range & {
-    padding-block: 0.25rem;
+    padding-block: 0.375rem 0.625rem;
   }
 
   .allTime & {
-    padding-top: 0.25rem;
-    padding-bottom: 0.75rem;
+    padding-block: 0.5rem 0.875rem;
   }
 
   &:last-child {
     padding-right: 1rem;
+  }
+}
+
+.figure {
+  @include display;
+
+  display: block;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+
+  @include text(xl);
+}
+
+// A narrow card keeps every column with smaller figures and tighter cells
+@container (width < 23rem) {
+  .figure {
+    @include text(lg);
+  }
+
+  .column,
+  .value {
+    padding-inline: 0.3125rem;
+  }
+
+  .columns {
+    letter-spacing: 0.04em;
+  }
+
+  .gutter,
+  .label {
+    padding-left: 0.875rem;
+  }
+}
+
+// The narrowest cards drop the arrows: the sign and colour of a change still tell
+@container (width < 19rem) {
+  .value svg {
+    display: none;
   }
 }

@@ -12,7 +12,7 @@ import { isLocale } from "@/shared/i18n/locales";
 import { getI18n } from "@/shared/i18n/server";
 import { siteUrl } from "@/shared/lib/site";
 
-// Title, description and links of the squad overview
+// Title, description and links of the stats page
 export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Promise<Metadata> => {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
@@ -26,7 +26,7 @@ export const generateMetadata = async ({ params }: PageProps<"/[locale]">): Prom
   };
 };
 
-// The squad overview, or the setup help while the squad is unavailable
+// The stats page, or the setup help while the squad is unavailable
 const HomePage = async ({ params }: PageProps<"/[locale]">) => {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();

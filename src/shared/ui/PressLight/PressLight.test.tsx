@@ -29,14 +29,18 @@ describe("PressLight", () => {
     document.body.innerHTML = "";
   });
 
-  it("sends a ring from a pressed button that goes once it has spread", () => {
+  it("flashes a pressed button in its own shape and clears once faded", () => {
     motion(false);
     const { unmount } = render(<PressLight />);
-    press(button());
-    const ring = document.body.querySelector("span > span");
-    expect(ring).not.toBeNull();
-    ring?.dispatchEvent(new Event("animationend"));
-    expect(document.body.querySelector("span > span")).toBeNull();
+    const cut = button();
+    cut.style.clipPath = "polygon(0 0, 100% 0, 100% 100%)";
+    press(cut);
+    const flash = document.body.querySelector<HTMLElement>("body > span");
+    expect(flash).not.toBeNull();
+    expect(flash?.style.clipPath).toBe("polygon(0px 0px, 100% 0px, 100% 100%)");
+    expect(flash?.querySelector("span")).toBeNull();
+    flash?.dispatchEvent(new Event("animationend"));
+    expect(document.body.querySelector("body > span")).toBeNull();
     press(button(100, "rgb(220, 40, 40)"));
     expect(document.body.querySelector<HTMLElement>("body > span")?.style.color).toBe("rgb(220, 40, 40)");
     unmount();

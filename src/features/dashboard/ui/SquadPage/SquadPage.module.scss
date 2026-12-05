@@ -1,0 +1,69 @@
+@use "@/shared/styles/mixins" as *;
+
+.page {
+  @include page-stack;
+}
+
+// The title on the left, when it was updated and the comparison on the right
+.header {
+  display: grid;
+  gap: 1.25rem;
+  padding-top: 1.5rem;
+
+  @include from(sm) {
+    padding-top: 2rem;
+  }
+
+  @include from(lg) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+}
+
+.intro {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.kicker {
+  @include kicker;
+}
+
+.title {
+  @include page-title;
+
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 42rem;
+  color: var(--ink-secondary);
+  text-wrap: pretty;
+
+  @include text(sm);
+
+  @include from(sm) {
+    @include text(base);
+  }
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+
+  @include from(lg) {
+    justify-content: flex-end;
+  }
+}
+
+.updated {
+  @include label-caps;
+}
+
+.compare {
+  @include pill-outline;
+}

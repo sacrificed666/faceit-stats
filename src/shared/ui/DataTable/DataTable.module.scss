@@ -1,28 +1,40 @@
 @use "@/shared/styles/mixins" as *;
 
+// A data table folded behind a bar with cut corners, like every panel
 .table {
+  @include panel(0.625rem);
+
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  background-color: var(--surface);
+
+  // The bar takes the keyboard focus; the panel's own edge shows it
+  &:has(> .summary:focus-visible) {
+    @include chamfer-focus;
+  }
 }
 
+// The bar names what a click does, in small capitals, and warms under a mouse
 .summary {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  padding: 0.625rem 1rem;
+  padding: 0.75rem 1rem;
   color: var(--ink-secondary);
-  font-weight: 600;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   list-style: none;
   cursor: pointer;
   user-select: none;
 
-  @include text(sm);
   @include transition-colors;
 
   @include hover {
-    color: var(--ink);
+    color: var(--accent-text);
+  }
+
+  &:focus-visible {
+    outline: none;
   }
 
   &::-webkit-details-marker {

@@ -26,6 +26,7 @@ vi.mock("next/image", async () => {
 
 vi.mock("next/navigation", () => ({
   usePathname: () => window.location.pathname,
+  useRouter: () => ({ prefetch: () => {}, push: () => {}, replace: () => {} }),
 }));
 
 afterEach(() => {
@@ -34,6 +35,18 @@ afterEach(() => {
   localStorage.clear();
   delete document.documentElement.dataset.theme;
 });
+
+// jsdom hides every popover and opens none: their hidden attribute decides instead
+if (typeof document !== "undefined") {
+  const style = document.createElement("style");
+  style.textContent = "[popover]:not([hidden]) { display: block; }";
+  document.head.append(style);
+}
+
+// jsdom does not scroll: lists that keep an option in view call this
+if (typeof Element !== "undefined" && !Object.getOwnPropertyDescriptor(Element.prototype, "scrollIntoView")) {
+  Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, value: () => {} });
+}
 
 // jsdom has no media queries: every query answers no
 if (typeof window !== "undefined" && !("matchMedia" in window)) {

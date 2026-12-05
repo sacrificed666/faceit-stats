@@ -10,7 +10,6 @@
   width: min(22rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 6rem);
   margin: 0;
-  border-radius: calc(0.75rem + 1.1rem);
   padding: 1.1rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -83,10 +82,11 @@
 }
 
 .title {
-  color: var(--ink);
-  font-weight: 700;
+  @include display;
 
-  @include text(lg);
+  color: var(--ink);
+
+  @include text(xl);
 }
 
 .languages {
@@ -94,11 +94,9 @@
 }
 
 .legend {
-  margin-bottom: 0.375rem;
-  color: var(--ink-muted);
-  font-weight: 600;
+  margin-bottom: 0.5rem;
 
-  @include text(xs);
+  @include label-caps;
 }
 
 // The chosen language as one capsule; it unfolds the list of them all under it
@@ -111,15 +109,13 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.625rem;
-  border: 1px solid var(--line);
-  border-radius: 9999px;
   padding: 0.5rem 0.875rem;
-  background-color: var(--inset);
   color: var(--ink);
   font-weight: 600;
   list-style: none;
   cursor: pointer;
 
+  @include chamfer-surface(0.375rem, var(--inset));
   @include text(sm);
   @include transition-colors;
 
@@ -128,12 +124,9 @@
   }
 
   @include hover {
-    border-color: rgb(var(--accent-rgb) / 0.45);
-    background-color: var(--hover);
-  }
+    --edge: rgb(var(--accent-rgb) / 0.45);
 
-  &:focus-visible {
-    @include focus-ring;
+    background-color: var(--hover);
   }
 
   .picker[open] > & {
@@ -177,7 +170,7 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.625rem;
-  border-radius: 0.75rem;
+  border-radius: 0.125rem;
   padding: 0.5rem 0.75rem;
   color: var(--ink-secondary);
   font-weight: 600;

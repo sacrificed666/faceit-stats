@@ -11,7 +11,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "The stats could not be shown right now. Try again in a moment; if it keeps happening, the FACEIT Data API may be down.",
     "error.reference": "Error reference: {digest}",
     "error.retry": "Try again",
-    "error.home": "Squad overview",
+    "error.home": "Stats",
   },
   uk: {
     "error.title": "Щось пішло не так",
@@ -19,7 +19,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "Зараз не вдалося показати статистику. Спробуйте ще раз за мить; якщо це повторюється, можливо, FACEIT Data API недоступний.",
     "error.reference": "Код помилки: {digest}",
     "error.retry": "Спробувати ще раз",
-    "error.home": "Огляд скваду",
+    "error.home": "Статистика",
   },
   cs: {
     "error.title": "Něco se pokazilo",
@@ -27,7 +27,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "Statistiky teď nejde zobrazit. Zkuste to za chvíli znovu; pokud se to opakuje, FACEIT Data API možná nefunguje.",
     "error.reference": "Kód chyby: {digest}",
     "error.retry": "Zkusit znovu",
-    "error.home": "Přehled týmu",
+    "error.home": "Statistiky",
   },
   de: {
     "error.title": "Etwas ist schiefgelaufen",
@@ -35,7 +35,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "Die Statistiken können gerade nicht angezeigt werden. Versuche es gleich noch einmal; passiert es wiederholt, ist die FACEIT Data API vielleicht nicht erreichbar.",
     "error.reference": "Fehlerkennung: {digest}",
     "error.retry": "Erneut versuchen",
-    "error.home": "Übersicht der Gruppe",
+    "error.home": "Statistiken",
   },
   es: {
     "error.title": "Algo salió mal",
@@ -43,7 +43,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "No se pudieron mostrar las estadísticas ahora mismo. Inténtalo de nuevo en un momento; si sigue pasando, puede que la FACEIT Data API no esté disponible.",
     "error.reference": "Referencia del error: {digest}",
     "error.retry": "Reintentar",
-    "error.home": "Resumen del grupo",
+    "error.home": "Estadísticas",
   },
   fr: {
     "error.title": "Un problème est survenu",
@@ -51,7 +51,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "Les statistiques ne peuvent pas être affichées pour le moment. Réessayez dans un instant ; si le problème persiste, la FACEIT Data API est peut-être indisponible.",
     "error.reference": "Référence de l’erreur : {digest}",
     "error.retry": "Réessayer",
-    "error.home": "Aperçu de l’équipe",
+    "error.home": "Statistiques",
   },
   it: {
     "error.title": "Qualcosa è andato storto",
@@ -59,7 +59,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "Al momento non è possibile mostrare le statistiche. Riprova tra poco; se continua a succedere, la FACEIT Data API potrebbe non essere disponibile.",
     "error.reference": "Codice dell’errore: {digest}",
     "error.retry": "Riprova",
-    "error.home": "Panoramica del gruppo",
+    "error.home": "Statistiche",
   },
   nl: {
     "error.title": "Er ging iets mis",
@@ -67,7 +67,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "De statistieken kunnen nu niet worden getoond. Probeer het zo opnieuw; als het blijft gebeuren, is de FACEIT Data API misschien onbereikbaar.",
     "error.reference": "Foutcode: {digest}",
     "error.retry": "Opnieuw proberen",
-    "error.home": "Overzicht van de groep",
+    "error.home": "Statistieken",
   },
   pl: {
     "error.title": "Coś poszło nie tak",
@@ -75,7 +75,7 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "Nie udało się teraz pokazać statystyk. Spróbuj ponownie za chwilę; jeśli problem się powtarza, FACEIT Data API może nie działać.",
     "error.reference": "Kod błędu: {digest}",
     "error.retry": "Spróbuj ponownie",
-    "error.home": "Przegląd ekipy",
+    "error.home": "Statystyki",
   },
   pt: {
     "error.title": "Algo correu mal",
@@ -83,6 +83,6 @@ export const FALLBACK_MESSAGES: Readonly<Record<Locale, Pick<Messages, FallbackK
       "Não foi possível mostrar as estatísticas agora. Tente novamente daqui a pouco; se continuar a acontecer, a FACEIT Data API pode estar em baixo.",
     "error.reference": "Referência do erro: {digest}",
     "error.retry": "Tentar novamente",
-    "error.home": "Resumo da equipa",
+    "error.home": "Estatísticas",
   },
 };

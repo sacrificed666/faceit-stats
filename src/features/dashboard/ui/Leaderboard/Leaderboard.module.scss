@@ -4,11 +4,46 @@
   @include table-panel;
 }
 
+// Phones fold the table into the player column; from md every column shows
 .table {
   width: 100%;
-  min-width: 56rem;
 
   @include text(sm);
+
+  @include from(md) {
+    min-width: 56rem;
+  }
+}
+
+// Columns that phones fold under the player
+.table .wide {
+  @include below(md) {
+    display: none;
+  }
+}
+
+// The form and one metric under the name, on phones only
+.folded {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin-top: 0.375rem;
+  color: var(--ink-muted);
+
+  @include text(xs);
+
+  @include from(md) {
+    display: none;
+  }
+}
+
+.foldedMetric {
+  white-space: nowrap;
+}
+
+.strong {
+  font-weight: 700;
 }
 
 .head {
@@ -19,12 +54,20 @@
   @include table-head;
 
   text-align: left;
+
+  @include below(sm) {
+    padding-inline: 0.5rem;
+  }
 }
 
 // Places line up at their last digit, so 9 sits over the 0 of 10, as numbers should
 .position {
   width: 3rem;
   text-align: right;
+
+  @include below(sm) {
+    width: 1.5rem;
+  }
 }
 
 .sticky {
@@ -43,8 +86,13 @@
   }
 }
 
+// Phones tighten the cells, so the folded table fits a 320 px screen
 .cell {
   padding: 0.625rem 0.75rem;
+
+  @include below(sm) {
+    padding-inline: 0.5rem;
+  }
 }
 
 .rank {
@@ -52,6 +100,10 @@
   font-weight: 600;
   text-align: right;
   font-variant-numeric: tabular-nums;
+
+  @include below(sm) {
+    padding-inline: 0.25rem 0.375rem;
+  }
 }
 
 .player {
@@ -71,6 +123,13 @@
 
 .metricValues {
   gap: 0.375rem;
+}
+
+// The narrowest phones leave the ELO medal to the place in the first column
+.eloValues > :first-child {
+  @media (width < 24rem) {
+    display: none;
+  }
 }
 
 .elo {

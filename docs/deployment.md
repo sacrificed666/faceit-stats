@@ -125,7 +125,7 @@ make status                  # which environments are running
 Every release also publishes the production image to GitHub Packages, for amd64 and arm64, with build provenance and an SBOM:
 
 ```bash
-docker run --rm --publish 3000:3000 --env FACEIT_API_KEY=your-key --env FACEIT_PLAYERS=anna,bohdan ghcr.io/sacrificed666/faceit-stats:1.1.1
+docker run --rm --publish 3000:3000 --env FACEIT_API_KEY=your-key --env FACEIT_PLAYERS=anna,bohdan ghcr.io/sacrificed666/faceit-stats:1.2.0
 ```
 
 The image is built with `APP_ENV=production` and prerenders the squad of the repository settings; at run time it needs the key and the players again to refresh the data.
@@ -199,6 +199,6 @@ npm run build
 npm start
 ```
 
-Open `http://localhost:3000` and check the squad overview in a couple of languages (`/en`, `/uk`), a player page, `/en/compare`, `/sitemap.xml`, `/robots.txt` and a share image such as `/en/opengraph-image/card`.
+Open `http://localhost:3000` and check the stats page in a couple of languages (`/en`, `/uk`), `/en/maps`, `/en/matches`, a player page, `/en/compare`, `/sitemap.xml`, `/robots.txt` and a share image such as `/en/opengraph-image/card`.
 
 `npm run test:e2e` does the same automatically against the mock FACEIT API, including accessibility and the Lighthouse budget, without spending any of your FACEIT quota.

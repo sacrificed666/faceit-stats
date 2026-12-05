@@ -1,11 +1,17 @@
 import type { Locale } from "@/shared/i18n/locales";
 
-// The squad overview in a language
+// The stats page of the squad in a language
 export const homePath = (locale: Locale): `/${Locale}` => `/${locale}`;
 
 // A player page in a language
 export const playerPath = (locale: Locale, nickname: string): `/${Locale}/players/${string}` =>
   `/${locale}/players/${encodeURIComponent(nickname)}`;
+
+// The maps page of the squad in a language
+export const mapsPath = (locale: Locale): `/${Locale}/maps` => `/${locale}/maps`;
+
+// The matches page of the squad in a language
+export const matchesPath = (locale: Locale): `/${Locale}/matches` => `/${locale}/matches`;
 
 // The compare page in a language
 export const comparePath = (locale: Locale): `/${Locale}/compare` => `/${locale}/compare`;

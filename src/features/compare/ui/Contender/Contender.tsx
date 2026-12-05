@@ -11,20 +11,35 @@ import Avatar from "@/shared/ui/Avatar/Avatar";
 
 import styles from "./Contender.module.scss";
 
-// One player's card: avatar, level, ELO and the last five results
-const Contender = ({ view, align }: { view: PlayerView; align: "start" | "end" }) => {
+interface ContenderProps {
+  view: PlayerView;
+  align: "start" | "end";
+  // How much more ELO this player has than the other, when more
+  lead: number;
+}
+
+// One player's side: avatar, name, ELO with any lead, level progress and form
+const Contender = ({ view, align, lead }: ContenderProps) => {
   const { t, format } = useI18n();
   const { player } = view;
   return (
     <div className={cx(styles.contender, align === "end" && styles.end)}>
-      <Avatar src={player.avatar} name={player.nickname} size={72} phoneSize={56} ring="accent" />
-      <div className={styles.identity}>
-        <PlayerName player={player} avatar={false} flag className={styles.name} />
-        <p className={styles.elo}>
-          <LevelBadge level={player.level} size={30} />
-          <span className={styles.eloValue}>{format.integer(player.elo)}</span>
-          <span className={styles.eloUnit}>{t("metric.elo")}</span>
-        </p>
+      <div className={styles.head}>
+        <Avatar src={player.avatar} name={player.nickname} size={80} phoneSize={56} ring="accent" />
+        <div className={styles.identity}>
+          <PlayerName player={player} avatar={false} flag className={styles.name} />
+          <p className={styles.elo}>
+            <LevelBadge level={player.level} size={30} />
+            <span className={styles.eloValue}>{format.integer(player.elo)}</span>
+            <span className={styles.eloUnit}>{t("metric.elo")}</span>
+          </p>
+          {lead > 0 ? (
+            <p className={styles.lead}>
+              <span aria-hidden="true">+{format.integer(lead)}</span>
+              <span className="visually-hidden">{t("compare.eloAhead", { count: lead })}</span>
+            </p>
+          ) : null}
+        </div>
       </div>
       <LevelProgress elo={player.elo} className={styles.progress} />
       <FormGuide matches={view.matches.slice(0, 5)} />

@@ -96,6 +96,9 @@ const scores = (stats: unknown, won: boolean): { teamScore: number; opponentScor
   return { teamScore, opponentScore: first === teamScore ? second : first };
 };
 
+// A derived number cut to the digits it needs, which keeps the pages light
+const rounded = (value: number, digits: number): number => Math.round(value * 10 ** digits) / 10 ** digits;
+
 // One 5v5 match from FACEIT statistics, with the derived numbers
 export const parseMatch = (stats: unknown): Match | null => {
   const id = text(field(stats, "Match Id"));
@@ -124,8 +127,8 @@ export const parseMatch = (stats: unknown): Match | null => {
     adr: number(field(stats, "ADR")),
     hsPercent: number(field(stats, "Headshots %")),
     mvps: number(field(stats, "MVPs")),
-    rating: matchRating(rounds),
-    survival: survivalRate(rounds),
+    rating: rounded(matchRating(rounds), 4),
+    survival: rounded(survivalRate(rounds), 2),
   };
 };
 

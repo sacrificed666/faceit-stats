@@ -87,7 +87,7 @@
 
 // Same team or opponents
 .relation {
-  border-radius: 9999px;
+  border-radius: 0.125rem;
   padding: 0.125rem 0.5rem;
   background-color: var(--inset);
   color: var(--ink-secondary);
@@ -133,4 +133,29 @@
 .statLabel {
   color: var(--ink-muted);
   font-weight: 400;
+}
+
+// K/D and ADR in the ink of the line; the rating alone wears a colour
+.plain {
+  color: var(--ink);
+}
+
+// How many shared matches show, and a way to the next ten
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.shown {
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+
+  @include text(xs);
+}
+
+.button {
+  @include pill-outline;
 }

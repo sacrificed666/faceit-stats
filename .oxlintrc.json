@@ -113,6 +113,13 @@
         "node": true
       }
     },
+    // A custom select is a listbox of options, as the WAI-ARIA pattern has it
+    {
+      "files": ["src/shared/ui/Picker/Picker.tsx"],
+      "rules": {
+        "jsx-a11y/prefer-tag-over-role": "off"
+      }
+    },
     // Route files export more than components
     {
       "files": ["src/app/**"],
