@@ -9,6 +9,7 @@ import JsonLd from "@/features/seo/ui/JsonLd/JsonLd";
 import { getSquad, squadNicknames } from "@/features/squad/api/loader";
 import { decodeNickname, findPlayer } from "@/features/squad/model/players";
 import { DEFAULT_RANGE, selectMatches } from "@/features/squad/model/range";
+import { lastSession } from "@/features/squad/model/session";
 import { summarize } from "@/features/squad/model/stats";
 import SquadLink from "@/features/squad/ui/SquadLink/SquadLink";
 import SquadStatus from "@/features/squad/ui/SquadStatus/SquadStatus";
@@ -74,6 +75,7 @@ const PlayerPage = async ({ params }: PageProps<"/[locale]/players/[nickname]">)
   const player = findPlayer(squad.players, nickname);
   if (!player) notFound();
   if (decodeNickname(nickname) !== player.nickname) permanentRedirect(playerPath(locale, player.nickname));
+  const session = lastSession(player.matches);
 
   return (
     <div className={styles.player}>
@@ -102,6 +104,15 @@ const PlayerPage = async ({ params }: PageProps<"/[locale]/players/[nickname]">)
           regionRank: player.regionRank,
           steamId: player.steamId,
         }}
+        session={
+          session && {
+            matches: session.summary.matches,
+            wins: session.summary.wins,
+            losses: session.summary.losses,
+            rating: session.summary.rating,
+            end: session.end,
+          }
+        }
       />
       <PlayerProfile data={profileData(squad.players, player, squad.updatedAt)} />
     </div>

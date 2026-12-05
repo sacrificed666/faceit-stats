@@ -1,12 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 
-import { DAY_RANGES, MATCH_RANGES, rangeSpec, type Range } from "@/features/squad/model/range";
-import { setRange, useRange } from "@/features/squad/model/useRange";
+import { useRange } from "@/features/squad/model/useRange";
 import { useI18n } from "@/shared/i18n/useI18n";
-import { cx } from "@/shared/lib/cx";
-import IconButton from "@/shared/ui/IconButton/IconButton";
+import Icon from "@/shared/ui/Icon/Icon";
+
+import RangePicker from "./RangePicker";
 
 import styles from "./RangeToolbar.module.scss";
 
@@ -14,66 +14,88 @@ type ToolbarSections = ReadonlyArray<{ id: string; label: string }>;
 
 const NO_SECTIONS: ToolbarSections = [];
 
+// How far under the top a section counts as the one being read, in px
+const READING_LINE = 120;
+
+// Renders every section for a moment, so a smooth jump aims at their real heights
+const renderSections = (): void => {
+  const root = document.documentElement;
+  root.dataset.jumping = "";
+  // Reading a box lays the page out with every section in it
+  root.getBoundingClientRect();
+  // Back to skipping what is off screen once the scroll has ended
+  const done = () => {
+    delete root.dataset.jumping;
+  };
+  window.addEventListener("scrollend", done, { once: true });
+  window.setTimeout(done, 1500);
+};
+
+// The section being read: the last one whose top has passed under the bar
+const useActiveSection = (ids: string): string | null => {
+  const [active, setActive] = useState<string | null>(null);
+  useEffect(() => {
+    const list = ids ? ids.split(",") : [];
+    if (list.length === 0) return;
+    let frame = 0;
+    // Finds the section under the reading line
+    const update = () => {
+      frame = 0;
+      let current: string | null = null;
+      // At the foot of the page the last section is the one being read, however short
+      const { scrollHeight } = document.documentElement;
+      const bottom = scrollHeight > window.innerHeight && window.innerHeight + window.scrollY >= scrollHeight - 2;
+      for (const id of list) {
+        const element = document.getElementById(id);
+        if (!element) continue;
+        const top = element.getBoundingClientRect().top;
+        if (top <= READING_LINE || (bottom && top < window.innerHeight)) current = id;
+      }
+      setActive(current);
+    };
+    // Looks again once per frame while the page scrolls
+    const schedule = () => {
+      if (frame === 0) frame = window.requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [ids]);
+  return active;
+};
+
 interface RangeToolbarProps {
   sections?: ToolbarSections;
 }
 
-// Floating toolbar with the range and links to the sections
+// Floating bar: the range on the left, the sections and the one being read
 const RangeToolbar = ({ sections = NO_SECTIONS }: RangeToolbarProps) => {
   const { t } = useI18n();
   const range = useRange();
-  const name = useId();
   const menuId = `sections-${useId().replaceAll(":", "")}`;
-
-  // One range as a radio with its full name for screen readers
-  const option = (value: Range) => {
-    const spec = rangeSpec(value);
-    const title = t(spec.unit === "days" ? "range.option.days" : "range.option.matches", { count: spec.count });
-    return (
-      <label key={value} className={styles.option} title={title}>
-        <input
-          type="radio"
-          name={name}
-          value={value}
-          checked={range === value}
-          onChange={() => setRange(value)}
-          className={styles.input}
-        />
-        <span aria-hidden="true" className={styles.choice}>
-          {spec.count}
-        </span>
-        <span className="visually-hidden">{title}</span>
-      </label>
-    );
-  };
+  const active = useActiveSection(sections.map((section) => section.id).join(","));
+  const reading = sections.find((section) => section.id === active);
 
   return (
     <div className={styles.toolbar}>
       <div className={styles.bar}>
-        <fieldset className={styles.ranges}>
-          <legend className="visually-hidden">{t("range.legend")}</legend>
-          <span aria-hidden="true" className={styles.last}>
-            {t("range.last")}
-          </span>
-          <span className={styles.group}>
-            <span className={styles.options}>{DAY_RANGES.map(option)}</span>
-            <span aria-hidden="true" className={styles.unit}>
-              {t("range.days")}
-            </span>
-          </span>
-          <span className={styles.group}>
-            <span className={styles.options}>{MATCH_RANGES.map(option)}</span>
-            <span aria-hidden="true" className={cx(styles.unit, styles.unitLast)}>
-              {t("range.matches")}
-            </span>
-          </span>
-        </fieldset>
+        <RangePicker range={range} />
         {sections.length > 0 ? (
           <nav aria-label={t("nav.sections")} className={styles.sections}>
             <ul className={styles.sectionList}>
               {sections.map((section) => (
                 <li key={section.id}>
-                  <a href={`#${section.id}`} className={styles.sectionLink}>
+                  <a
+                    href={`#${section.id}`}
+                    aria-current={section.id === active ? "location" : undefined}
+                    onClick={renderSections}
+                    className={styles.sectionLink}
+                  >
                     {section.label}
                   </a>
                 </li>
@@ -83,20 +105,29 @@ const RangeToolbar = ({ sections = NO_SECTIONS }: RangeToolbarProps) => {
         ) : null}
         {sections.length > 0 ? (
           <div className={styles.menu}>
-            <IconButton
-              icon="list"
-              label={t("nav.sections")}
-              size="small"
-              popoverTarget={menuId}
-              className={styles.menuButton}
-            />
+            <button type="button" popoverTarget={menuId} className={styles.menuButton}>
+              <Icon name="list" size={16} className={styles.menuIcon} />
+              {reading ? (
+                <span className={styles.menuLabel}>
+                  <span className="visually-hidden">{`${t("nav.sections")}: `}</span>
+                  {reading.label}
+                </span>
+              ) : (
+                <span className={styles.menuLabel}>{t("nav.sections")}</span>
+              )}
+              <Icon name="chevronDown" size={14} className={styles.menuChevron} />
+            </button>
             <nav id={menuId} popover="auto" aria-label={t("nav.sections")} className={styles.panel}>
               <ul className={styles.panelList}>
                 {sections.map((section) => (
                   <li key={section.id}>
                     <a
                       href={`#${section.id}`}
-                      onClick={() => document.getElementById(menuId)?.hidePopover()}
+                      aria-current={section.id === active ? "location" : undefined}
+                      onClick={() => {
+                        renderSections();
+                        document.getElementById(menuId)?.hidePopover();
+                      }}
                       className={styles.panelLink}
                     >
                       {section.label}

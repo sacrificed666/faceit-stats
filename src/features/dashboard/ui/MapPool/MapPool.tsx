@@ -2,6 +2,8 @@
 
 import { useState, type CSSProperties } from "react";
 
+import { useLineup } from "@/features/dashboard/model/useLineup";
+import { mapOutlook } from "@/features/dashboard/model/veto";
 import { mapCells, mapColumns, type PlayerView } from "@/features/squad/model/squad";
 import { summarize, type Summary } from "@/features/squad/model/stats";
 import MapThumb from "@/features/squad/ui/MapThumb/MapThumb";
@@ -125,24 +127,24 @@ const heatStyle = (definition: HeatDefinition, summary: Summary, busiest: number
   return { "--heat": strength.toFixed(3), "--heat-pole": POLES[pole] };
 };
 
-// A heatmap of every player and map, with the whole squad in the last row
+// A heatmap per player and map, for the squad or the lineup of the veto
 const MapPool = ({ views }: MapPoolProps) => {
   const { t, format } = useI18n();
   const [metric, setMetric] = useState<HeatMetric>("winRate");
+  const { lineup, shown, clear } = useLineup(views);
   const definition = HEAT[metric];
   // A summary formatted for the chosen metric
   const show = (summary: Summary) => definition.format(format, summary);
   const options = HEAT_KEYS.map((key) => ({ value: key, label: t(HEAT[key].label) }));
   const [lower, higher] = definition.legend(format, t);
-  const columns = mapColumns(views);
-  const rows = views.map((view) => ({ view, cells: mapCells(view) }));
+  const columns = mapColumns(shown);
+  // Players with matches in the range come first; the rest keep their order below
+  const rows = shown
+    .map((view) => ({ view, cells: mapCells(view) }))
+    .toSorted((a, b) => Number(b.cells.size > 0) - Number(a.cells.size > 0));
   const busiest = Math.max(0, ...rows.flatMap(({ cells }) => [...cells.values()].map((summary) => summary.matches)));
-  const squad = new Map(
-    columns.map((column) => [
-      column.map,
-      summarize(views.flatMap((view) => view.matches.filter((match) => match.map === column.map))),
-    ]),
-  );
+  const outlook = mapOutlook(shown);
+  const squad = new Map(outlook.map((entry) => [entry.map, entry.summary]));
   const squadBusiest = Math.max(0, ...[...squad.values()].map((summary) => summary.matches));
 
   return (
@@ -154,106 +156,122 @@ const MapPool = ({ views }: MapPoolProps) => {
         <SegmentedControl hideLabel label={t("maps.metric")} options={options} value={metric} onChange={setMetric} />
       }
     >
-      {columns.length === 0 ? (
+      {mapColumns(views).length === 0 ? (
         <div className={styles.panel}>
           <EmptyState icon="map" title={t("empty.range")} action={<WiderRange />} />
         </div>
       ) : (
         <div className={styles.pool}>
-          <div className={styles.scroller}>
-            <table className={styles.table}>
-              <caption className="visually-hidden">{t("maps.caption", { metric: t(definition.label) })}</caption>
-              <thead>
-                <tr>
-                  <th scope="col" className={styles.sticky}>
-                    {t("maps.player")}
-                  </th>
-                  {columns.map((column) => (
-                    <th key={column.map} scope="col" className={styles.mapHead}>
-                      <span className={styles.mapLabel} translate="no">
-                        <MapThumb map={column.map} size="md" />
-                        {column.name}
-                      </span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map(({ view, cells }) => (
-                  <tr key={view.player.id}>
-                    <th scope="row" className={styles.player}>
-                      <PlayerName player={view.player} size={24} />
-                    </th>
-                    {columns.map((column) => {
-                      const summary = cells.get(column.map);
-                      if (!summary) {
+          {lineup.length > 0 ? (
+            <p className={styles.lineup}>
+              <span>{t("maps.lineup.active", { count: lineup.length })}</span>
+              <button type="button" onClick={clear} className={styles.clear}>
+                {t("maps.lineup.clear")}
+              </button>
+            </p>
+          ) : null}
+          {columns.length === 0 ? (
+            <EmptyState icon="map" title={t("empty.range")} action={<WiderRange />} />
+          ) : (
+            <>
+              <div className={styles.scroller}>
+                <table className={styles.table}>
+                  <caption className="visually-hidden">{t("maps.caption", { metric: t(definition.label) })}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col" className={styles.sticky}>
+                        {t("maps.player")}
+                      </th>
+                      {columns.map((column, index) => (
+                        <th key={column.map} scope="col" className={styles.mapHead} data-column={index}>
+                          <span className={styles.mapLabel} translate="no">
+                            <MapThumb map={column.map} size="md" />
+                            {column.name}
+                          </span>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map(({ view, cells }) => (
+                      <tr key={view.player.id}>
+                        <th scope="row" className={styles.player}>
+                          <PlayerName player={view.player} size={24} />
+                        </th>
+                        {columns.map((column, index) => {
+                          const summary = cells.get(column.map);
+                          if (!summary) {
+                            return (
+                              <td key={column.map} className={styles.empty} data-column={index}>
+                                <span aria-hidden="true">-</span>
+                                <span className="visually-hidden">{t("maps.none")}</span>
+                              </td>
+                            );
+                          }
+                          return (
+                            <td
+                              key={column.map}
+                              className={styles.heat}
+                              data-column={index}
+                              style={heatStyle(definition, summary, busiest)}
+                              title={t("maps.cell", {
+                                player: view.player.nickname,
+                                map: column.name,
+                                value: show(summary),
+                                matches: t("count.matches", { count: summary.matches }),
+                              })}
+                            >
+                              <span className={styles.value}>{show(summary)}</span>
+                              {metric === "matches" ? null : (
+                                <span className={styles.matches}>{t("count.matches", { count: summary.matches })}</span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr>
+                      <th scope="row" className={styles.sticky}>
+                        {lineup.length > 0 ? t("maps.lineup.row", { count: lineup.length }) : t("maps.squad")}
+                      </th>
+                      {columns.map((column, index) => {
+                        const summary = squad.get(column.map) ?? summarize([]);
                         return (
-                          <td key={column.map} className={styles.empty}>
-                            <span aria-hidden="true">-</span>
-                            <span className="visually-hidden">{t("maps.none")}</span>
+                          <td
+                            key={column.map}
+                            className={cx(styles.heat, styles.squad)}
+                            data-column={index}
+                            style={heatStyle(definition, summary, squadBusiest)}
+                          >
+                            <span className={styles.value}>{show(summary)}</span>
+                            {metric === "matches" ? null : (
+                              <span className={styles.matches}>{t("count.matches", { count: summary.matches })}</span>
+                            )}
                           </td>
                         );
-                      }
-                      return (
-                        <td
-                          key={column.map}
-                          className={styles.heat}
-                          style={heatStyle(definition, summary, busiest)}
-                          title={t("maps.cell", {
-                            player: view.player.nickname,
-                            map: column.name,
-                            value: show(summary),
-                            matches: t("count.matches", { count: summary.matches }),
-                          })}
-                        >
-                          <span className={styles.value}>{show(summary)}</span>
-                          {metric === "matches" ? null : (
-                            <span className={styles.matches}>{t("count.matches", { count: summary.matches })}</span>
-                          )}
-                        </td>
-                      );
-                    })}
-                  </tr>
-                ))}
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row" className={styles.sticky}>
-                    {t("maps.squad")}
-                  </th>
-                  {columns.map((column) => {
-                    const summary = squad.get(column.map) ?? summarize([]);
-                    return (
-                      <td
-                        key={column.map}
-                        className={cx(styles.heat, styles.squad)}
-                        style={heatStyle(definition, summary, squadBusiest)}
-                      >
-                        <span className={styles.value}>{show(summary)}</span>
-                        {metric === "matches" ? null : (
-                          <span className={styles.matches}>{t("count.matches", { count: summary.matches })}</span>
-                        )}
-                      </td>
-                    );
-                  })}
-                </tr>
-              </tfoot>
-            </table>
-          </div>
-          <div className={styles.legend}>
-            <span>{lower}</span>
-            <span
-              aria-hidden="true"
-              className={styles.scale}
-              style={{
-                backgroundImage:
-                  metric === "matches"
-                    ? "linear-gradient(90deg, var(--div-middle), color-mix(in oklab, var(--div-middle), var(--data) 70%))"
-                    : "linear-gradient(90deg, var(--div-negative), var(--div-middle), var(--div-positive))",
-              }}
-            />
-            <span>{higher}</span>
-          </div>
+                      })}
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+              <div className={styles.legend}>
+                <span>{lower}</span>
+                <span
+                  aria-hidden="true"
+                  className={styles.scale}
+                  style={{
+                    backgroundImage:
+                      metric === "matches"
+                        ? "linear-gradient(90deg, var(--div-middle), color-mix(in oklab, var(--div-middle), var(--data) 70%))"
+                        : "linear-gradient(90deg, var(--div-negative), var(--div-middle), var(--div-positive))",
+                  }}
+                />
+                <span>{higher}</span>
+              </div>
+            </>
+          )}
         </div>
       )}
     </Section>

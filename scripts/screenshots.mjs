@@ -15,13 +15,10 @@ const PHONE = { viewport: { width: 390, height: 664 }, deviceScaleFactor: 3, isM
 // Saves a picture next to the others
 const save = (name, buffer) => writeFile(new URL(name, OUT), buffer);
 
-// A page in a theme with full effects, settled and ready for a picture
+// A page in a theme, settled and ready for a picture
 const open = async (browser, device, theme, path) => {
   const context = await browser.newContext({ ...device, locale: "en-GB", timezoneId: "Europe/Kyiv" });
-  await context.addInitScript((value) => {
-    localStorage.setItem("faceit-stats/theme", value);
-    localStorage.setItem("faceit-stats/effects", "full");
-  }, theme);
+  await context.addInitScript((value) => localStorage.setItem("faceit-stats/theme", value), theme);
   const page = await context.newPage();
   await page.goto(new URL(path, BASE).href);
   await page.getByRole("heading", { level: 1 }).waitFor();
@@ -36,23 +33,26 @@ const shoot = async (page, name) => {
   await page.context().close();
 };
 
-// Scrolls a section of the overview to just under the range toolbar
+// Scrolls a section of a page to just under the range toolbar
 const scrollTo = async (page, id, offset) => {
   await page.evaluate(
     ({ section, room }) => {
+      // Every section renders first, as for a toolbar jump, then the page moves
+      document.documentElement.dataset.jumping = "";
       const element = document.getElementById(section);
-      if (element) window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - room);
+      if (element)
+        window.scrollTo({ top: element.getBoundingClientRect().top + window.scrollY - room, behavior: "instant" });
     },
     { section: id, room: offset },
   );
   await page.waitForTimeout(SETTLE);
 };
 
-// The overview scrolled to one of its sections
+// A page of the squad scrolled to one of its sections
 const section =
-  (name, theme, id, offset, height = 900) =>
+  (name, theme, id, offset, height = 900, path = "/en") =>
   async (browser) => {
-    const page = await open(browser, { ...SECTION, viewport: { width: 1440, height } }, theme, "/en");
+    const page = await open(browser, { ...SECTION, viewport: { width: 1440, height } }, theme, path);
     await scrollTo(page, id, offset);
     await shoot(page, name);
   };
@@ -70,11 +70,11 @@ const SHOTS = [
   // The overview in both themes
   async (browser) => shoot(await open(browser, DESKTOP, "light", "/en"), "desktop-light.jpg"),
   async (browser) => shoot(await open(browser, DESKTOP, "dark", "/en"), "desktop-dark.jpg"),
-  // Sections of the overview
-  section("activity-light.jpg", "light", "activity", 160, 830),
-  section("leaderboard-dark.jpg", "dark", "leaderboard", 90),
+  // Sections of the stats, matches and maps pages
+  section("activity-light.jpg", "light", "activity", 160, 830, "/en/matches"),
+  section("standings-dark.jpg", "dark", "standings", 90),
   section("trends-dark.jpg", "dark", "trends", 90),
-  section("maps-light.jpg", "light", "maps", 90),
+  section("maps-light.jpg", "light", "maps", 90, 900, "/en/maps"),
   // A player, a comparison and two phones
   async (browser) => shoot(await open(browser, DESKTOP, "dark", `/en${await topPlayer(browser)}`), "player-dark.jpg"),
   async (browser) => shoot(await open(browser, DESKTOP, "dark", "/en/compare"), "compare-dark.jpg"),

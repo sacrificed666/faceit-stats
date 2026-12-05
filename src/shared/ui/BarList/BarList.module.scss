@@ -13,12 +13,12 @@
 // The label on the left, the bar and its number on the right
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 11rem) minmax(0, 1fr);
+  grid-template-columns: minmax(0, min(12.5rem, 65%)) minmax(0, 1fr);
   align-items: center;
   gap: 0.75rem;
 
   @include from(sm) {
-    grid-template-columns: minmax(0, 13rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
   }
 }
 
@@ -52,8 +52,7 @@
   }
 }
 
-// The bar grows in, then glides to its new length when the metric changes; a rounded
-// clip cuts it to length, so the change never moves the layout
+// The bar grows in with its list; a rounded clip cuts it, so the layout never moves
 .bar {
   position: absolute;
   inset-block: 0.125rem;

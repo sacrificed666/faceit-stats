@@ -41,7 +41,11 @@ export const icons = {
   home: ["M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1v-8Z"],
   refresh: ["M20 11a8 8 0 0 0-14.9-3M4 4v4h4m-4 5a8 8 0 0 0 14.9 3M20 20v-4h-4"],
   check: ["m5 12.5 4.5 4.5L19 7.5"],
+  ban: ["M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z", "m5.6 5.6 12.8 12.8"],
   close: ["M18 6 6 18M6 6l12 12"],
+  plus: ["M12 5v14M5 12h14"],
+  minus: ["M5 12h14"],
+  span: ["M4 6v12M20 6v12M8 12h8M10 9l-3 3 3 3M14 9l3 3-3 3"],
   sliders: ["M21 4h-7M10 4H3m18 8h-9m-4 0H3m18 8h-5m-4 0H3M14 2v4m-6 4v4m8 4v4"],
   swap: ["M7 4 3 8l4 4M3 8h14m0 12 4-4-4-4m4 4H7"],
   offline: [

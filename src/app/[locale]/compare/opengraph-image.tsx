@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { imageDataUrl, OG_COLORS, OG_FONTS, OG_SIZE } from "@/features/seo/og/assets";
+import { imageDataUrl, OG_COLORS, OG_DISPLAY, OG_FONTS, OG_SIZE } from "@/features/seo/og/assets";
 import { OgAvatar, OgFrame, OgLevel } from "@/features/seo/og/components";
 import { getSquad } from "@/features/squad/api/loader";
 import { DEFAULT_LOCALE, isLocale, LOCALES } from "@/shared/i18n/locales";
@@ -33,9 +33,7 @@ const Image = async ({ params }: ImageProps) => {
 
   return new ImageResponse(
     <OgFrame kicker={t("og.kicker")} name={t("app.name")}>
-      <span style={{ marginTop: 48, fontSize: 84, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>
-        {t("compare.title")}
-      </span>
+      <span style={{ ...OG_DISPLAY, marginTop: 48, fontSize: 84 }}>{t("compare.title")}</span>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 48, marginTop: "auto" }}>
         {contenders.map((player, index) => (
           <div key={player.id} style={{ display: "flex", alignItems: "center", gap: 48 }}>
@@ -45,7 +43,8 @@ const Image = async ({ params }: ImageProps) => {
                   display: "flex",
                   width: 96,
                   height: 96,
-                  borderRadius: 96,
+                  borderRadius: 4,
+                  transform: "skewX(-12deg)",
                   alignItems: "center",
                   justifyContent: "center",
                   background: OG_COLORS.accent,

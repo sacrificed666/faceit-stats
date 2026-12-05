@@ -135,13 +135,13 @@ faceit-stats/
 │   ├── coverage-summary.mjs         Coverage table for the CI summary
 │   └── release-notes.mjs            Checks the version and prints its notes from the changelog
 ├── src/
-│   ├── app/                         Routes: overview, players and compare under [locale], flags, 404, sitemap, robots, icons
+│   ├── app/                         Routes: stats, maps, matches, players and compare under [locale], flags, 404, sitemap, robots, icons
 │   ├── widgets/
 │   │   ├── Header/                  Logo, navigation and the settings button
 │   │   └── Footer/                  Author, version, data source and the source code
 │   ├── features/
 │   │   ├── squad/                   api: FACEIT client, parser and cached loader; model: ranges, statistics, duos; ui: names, toolbar, badges
-│   │   ├── dashboard/               The squad overview sections, the recent matches feed and the records
+│   │   ├── dashboard/               The stats, maps and matches pages and their sections
 │   │   ├── player/                  The player page and its per-range context
 │   │   ├── compare/                 The comparison of two players
 │   │   ├── settings/                    The settings panel: theme and language

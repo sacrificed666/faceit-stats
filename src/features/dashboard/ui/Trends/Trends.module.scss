@@ -17,6 +17,7 @@
 .card {
   @include panel;
 
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
@@ -45,4 +46,30 @@
   @include text(lg);
 
   line-height: 1.25;
+}
+
+// The narrowest cards give the whole nickname the row: no avatar, a smaller name
+@container (width < 11rem) {
+  .heading > :first-child > :first-child {
+    display: none;
+  }
+
+  .heading a {
+    font-size: 0.875rem;
+  }
+}
+
+// A narrow card puts the value and its difference under the name
+@container (width < 15rem) {
+  .heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+
+  .summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
 }

@@ -68,4 +68,32 @@ describe("MapPool", () => {
     const table = screen.getByRole("table", { name: /Map pool/ });
     expect(within(table).getByRole("row", { name: /Whole squad/ })).toHaveTextContent("100%6 matches");
   });
+
+  it("follows the lineup of the veto in the address and offers the whole squad back", async () => {
+    const user = userEvent.setup();
+    window.history.replaceState(null, "", "/en?lineup=often");
+    renderPool();
+    const table = screen.getByRole("table", { name: /Map pool/ });
+    expect(within(table).queryByRole("row", { name: /once/ })).not.toBeInTheDocument();
+    expect(within(table).getByRole("row", { name: /Lineup of 1/ })).toHaveTextContent("100%5 matches");
+    expect(screen.getByText("The rows follow the lineup picked in the veto")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Whole squad" }));
+    expect(window.location.search).toBe("");
+    expect(within(table).getByRole("row", { name: /Whole squad/ })).toBeInTheDocument();
+  });
+
+  it("puts players without matches in the range below the others", () => {
+    const idle = makePlayer({ nickname: "idle", matches: [] });
+    const busy = makePlayer({ nickname: "busy", matches: [makeMatch({ map: "de_nuke" })] });
+    renderWithI18n(<MapPool views={viewPlayers([idle, busy], "20", NOW)} />);
+    const table = screen.getByRole("table", { name: /Map pool/ });
+    const names = within(table)
+      .getAllByRole("rowheader")
+      .map((header) => header.textContent);
+    // Where a player's row sits in the heatmap
+    const place = (name: string) => names.findIndex((text) => text?.includes(name));
+    expect(place("busy")).toBeGreaterThanOrEqual(0);
+    expect(place("busy")).toBeLessThan(place("idle"));
+  });
 });

@@ -6,26 +6,25 @@
   top: 0.75rem;
   z-index: 20;
   display: flex;
-  justify-content: center;
 
   @include hide-in-print;
 }
 
+// A bar with cut corners across the page: the range on the left, sections on the right
 .bar {
+  @include chamfer-surface(0.625rem, color-mix(in oklab, var(--surface) 88%, transparent));
+
   display: flex;
-  max-width: 100%;
+  min-width: 0;
+  min-height: 3.25rem;
+  flex: 1;
   align-items: center;
-  gap: 0.375rem;
-  border: 1px solid var(--line);
-  border-radius: 1.375rem;
-  padding: 0.25rem 0.25rem 0.25rem 0.5rem;
-  background-color: color-mix(in oklab, var(--surface) 85%, transparent);
-  box-shadow: var(--shadow);
+  gap: 0.5rem;
+  padding: 0.375rem;
   backdrop-filter: blur(12px);
 
   @include from(sm) {
-    gap: 0.5rem;
-    padding-left: 0.75rem;
+    gap: 1rem;
   }
 
   @include opaque {
@@ -34,128 +33,11 @@
   }
 }
 
-.ranges {
-  display: flex;
-  min-width: 0;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0.25rem;
-
-  @include from(sm) {
-    column-gap: 0.375rem;
-  }
-}
-
-.last {
-  color: var(--ink-muted);
-  font-weight: 600;
-
-  @include text(sm);
-
-  @include below(sm) {
-    display: none;
-  }
-}
-
-.group {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-}
-
-.options {
-  display: flex;
-  gap: 0.125rem;
-  border-radius: 9999px;
-  padding: 0.125rem;
-  background-color: var(--inset);
-
-  @include from(sm) {
-    padding: 0.25rem;
-  }
-}
-
-.unit {
-  color: var(--ink-muted);
-  font-size: 0.6875rem;
-  font-weight: 600;
-
-  @include from(sm) {
-    @include text(xs);
-  }
-}
-
-.unitLast {
-  padding-right: 0.25rem;
-
-  @include from(sm) {
-    padding-right: 0.375rem;
-  }
-}
-
-// Each choice reaches a finger's height on touch screens, past the slim pill
-.option {
-  position: relative;
-  flex-shrink: 0;
-
-  @include touch-reach(0.625rem, 0);
-}
-
-.input {
-  @include visually-hidden;
-}
-
-.choice {
-  display: block;
-  min-width: 1.75rem;
-  border-radius: 9999px;
-  padding: 0.25rem 0.375rem;
-  color: var(--ink-secondary);
-  font-weight: 600;
-  text-align: center;
-  cursor: pointer;
-  user-select: none;
-
-  @include text(xs);
-  @include transition-colors;
-
-  @media (width < 24rem) {
-    min-width: 1.5rem;
-    padding-inline: 0.25rem;
-  }
-
-  @include from(sm) {
-    min-width: 2rem;
-    padding-inline: 0.5rem;
-  }
-
-  @include hover {
-    background-color: var(--hover);
-    color: var(--ink);
-  }
-
-  .input:checked + & {
-    @include chosen;
-  }
-
-  .input:focus-visible + & {
-    @include focus-ring;
-  }
-
-  // The selected range in forced colours mode
-  @media (forced-colors: active) {
-    .input:checked + & {
-      forced-color-adjust: none;
-      background-color: Highlight;
-      color: HighlightText;
-    }
-  }
-}
-
-// Section links in the toolbar on wide screens
+// Section tabs on wide screens; the one being read is underlined, clear of the cut corner
 .sections {
   display: none;
+  align-self: stretch;
+  margin: -0.375rem 0.25rem -0.375rem auto;
   border-left: 1px solid var(--line);
   padding-left: 0.5rem;
 
@@ -166,47 +48,117 @@
 
 .sectionList {
   display: flex;
-  align-items: center;
+  height: 100%;
+  align-items: stretch;
 }
 
 .sectionLink {
-  display: block;
-  border-radius: 9999px;
-  padding: 0.375rem 0.75rem;
-  color: var(--ink-secondary);
-  font-weight: 600;
+  display: flex;
+  height: 100%;
+  align-items: center;
+  padding: 0 0.6875rem;
+  color: var(--ink-muted);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   white-space: nowrap;
 
-  @include text(sm);
   @include transition-colors;
 
   @include hover {
-    background-color: var(--hover);
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-3px);
+  }
+
+  &[aria-current="location"] {
+    box-shadow: inset 0 -3px 0 var(--accent);
     color: var(--ink);
   }
 }
 
-// Below xl the links fold into a menu, so the toolbar stays one row on phones
+// Below xl the sections fold into a button that names the one being read
 .menu {
   flex-shrink: 0;
-  border-left: 1px solid var(--line);
-  padding-left: 0.25rem;
+  margin-left: auto;
 
   @include from(xl) {
     display: none;
   }
 }
 
-// The menu button is the anchor of the menu and grows a little from sm up
-// The sections button reaches a finger's size on touch screens
+// A fixed width, so the bar keeps its shape while the section being read changes
 .menuButton {
-  @include touch-reach(0.375rem, 0.375rem);
+  @include touch-reach(0.375rem, 0);
+  @include transition-colors;
 
+  display: flex;
+  width: 8.5rem;
+  min-height: 2.5rem;
+  align-items: center;
+  gap: 0.5rem;
+  border: 0;
+  padding: 0 0.75rem;
+  background-color: var(--inset);
+  color: var(--ink-secondary);
+  font: inherit;
+  cursor: pointer;
   anchor-name: --sections;
 
   @include from(sm) {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 11rem;
+  }
+
+  // The narrowest phones keep the icon and the chevron only
+  @media (width < 24rem) {
+    width: auto;
+  }
+
+  @include hover {
+    background-color: var(--hover);
+    color: var(--ink);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+
+  &[aria-expanded="true"] {
+    color: var(--ink);
+  }
+}
+
+.menuIcon {
+  flex-shrink: 0;
+}
+
+// The section being read, in the tabs' capitals; the narrowest phones keep the icon only
+.menuLabel {
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+  overflow: hidden;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+
+  @media (width < 24rem) {
+    @include visually-hidden;
+  }
+}
+
+.menuChevron {
+  flex-shrink: 0;
+  transition: rotate 200ms var(--ease-out);
+
+  .menuButton[aria-expanded="true"] & {
+    rotate: 180deg;
   }
 }
 
@@ -216,7 +168,7 @@
 
   position: fixed;
   inset: 4.25rem max(1rem, env(safe-area-inset-right)) auto auto;
-  width: min(15rem, calc(100vw - 2rem));
+  width: min(16rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 6rem);
   margin: 0;
   padding: 0.375rem;
@@ -240,7 +192,7 @@
     }
   }
 
-  // Opens under its button where anchor positioning works
+  // Under its button where anchor positioning works
   @supports (anchor-name: --sections) {
     position-anchor: --sections;
     inset: auto;
@@ -254,20 +206,31 @@
 .panelList {
   display: flex;
   flex-direction: column;
+  gap: 0.125rem;
 }
 
 .panelLink {
   display: block;
-  border-radius: 1.125rem;
+  border-radius: 0.125rem;
   padding: 0.625rem 0.75rem;
   color: var(--ink-secondary);
-  font-weight: 600;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 
-  @include text(sm);
   @include transition-colors;
 
   @include hover {
     background-color: var(--hover);
     color: var(--ink);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
+  }
+
+  &[aria-current="location"] {
+    @include chosen;
   }
 }

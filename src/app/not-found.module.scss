@@ -32,9 +32,11 @@
 }
 
 .code {
+  padding-right: 0.08em;
   color: var(--accent-text);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 
   @include text("7xl");
 
@@ -49,10 +51,11 @@
   gap: 0.5rem;
 }
 
+// The title in the heavy italic capitals of every page
 .title {
+  @include display;
+
   color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.025em;
 
   @include text("3xl");
 

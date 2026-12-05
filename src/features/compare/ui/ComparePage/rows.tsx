@@ -212,8 +212,11 @@ export const mapRows = (first: PlayerView, second: PlayerView, t: Translate, for
       ),
       first: left ? left.winRate : null,
       second: right ? right.winRate : null,
-      display: (value, side) =>
-        `${format.percent(value, 0)} · ${t("count.matches", { count: (side === "first" ? left : right)?.matches ?? 0 })}`,
+      display: (value) => format.percent(value, 0),
+      detail: (side) => {
+        const cell = side === "first" ? left : right;
+        return cell ? t("count.matches", { count: cell.matches }) : null;
+      },
     };
   });
 };

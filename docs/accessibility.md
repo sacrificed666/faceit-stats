@@ -15,21 +15,24 @@ The goal is **WCAG 2.2 AA**: everything works with a keyboard, reads well with a
 
 ## ⌨️ Keyboard
 
-Every control is a native element, so it behaves the way browsers and assistive technology expect:
+Every control is a native element or follows the WAI-ARIA pattern for its kind, so it behaves the way browsers and assistive technology expect:
 
-| Control                          | Element                                            | Keys                                              |
-| -------------------------------- | -------------------------------------------------- | ------------------------------------------------- |
-| 🎚️ Range, metrics, theme, result | Radio group inside a `fieldset` with a `legend`    | <kbd>Tab</kbd> to the group, arrows to choose     |
-| ↕️ Sortable columns              | `button` inside `th` with `aria-sort`              | <kbd>Enter</kbd> or <kbd>Space</kbd>              |
-| 🗺️ Map filter                    | `select`                                           | Arrows                                            |
-| 📋 Data tables                   | `details` and `summary`                            | <kbd>Enter</kbd>                                  |
-| 📈 Charts                        | `input type="range"` over the plot                 | Arrows, <kbd>Home</kbd>, <kbd>End</kbd>           |
-| 🃏 Player cards                  | One link that covers the card                      | <kbd>Enter</kbd>                                  |
-| ⚙️ Settings                      | `button` that opens a native `<dialog popover>`    | <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close |
-| ⚔️ Compared players              | Two labelled `select` elements and a swap `button` | Arrows, <kbd>Enter</kbd>                          |
-| 🕹️ Recent matches                | **Show more matches** `button`                     | <kbd>Enter</kbd> or <kbd>Space</kbd>              |
+| Control                          | Element                                                                   | Keys                                                                               |
+| -------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| 🎚️ Range, metrics, theme, result | Radio group inside a `fieldset` with a `legend`                           | <kbd>Tab</kbd> to the group, arrows to choose                                      |
+| ↕️ Sortable columns              | `button` inside `th` with `aria-sort`                                     | <kbd>Enter</kbd> or <kbd>Space</kbd>                                               |
+| 🗺️ Player, map and kind filters  | `Picker`: a select-only combobox with a `listbox`                         | Arrows, <kbd>Home</kbd>, <kbd>End</kbd>, letters, <kbd>Enter</kbd>, <kbd>Esc</kbd> |
+| 📋 Data tables                   | `details` and `summary`                                                   | <kbd>Enter</kbd>                                                                   |
+| 📈 Charts                        | `input type="range"` over the plot                                        | Arrows, <kbd>Home</kbd>, <kbd>End</kbd>                                            |
+| 🃏 Player cards                  | One link that covers the card                                             | <kbd>Enter</kbd>                                                                   |
+| ⚙️ Settings                      | `button` that opens a native `<dialog popover>`                           | <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close                                  |
+| 🔢 Range panel                   | `<dialog popover>` with a field, `input type="range"` and pressed buttons | Arrows on the slider, digits and <kbd>Enter</kbd> in the field, <kbd>Esc</kbd>     |
+| ⚔️ Compared players              | Two labelled pickers and a swap `button`                                  | Arrows, letters, <kbd>Enter</kbd>                                                  |
+| 🕹️ Recent matches                | **Show more matches** `button`                                            | <kbd>Enter</kbd> or <kbd>Space</kbd>                                               |
 
-Focus is always visible: a 2 px accent outline with an offset, and a ring around the whole card when its link has focus.
+Focus is always visible: a 2 px accent outline with an offset, and a ring around the whole card when its link has focus. Shapes with cut corners draw the outline inside themselves, as their clip would hide one outside.
+
+A `Picker` keeps the focus on its button, as the select-only combobox of WAI-ARIA does: `aria-expanded` says whether the list is open, `aria-activedescendant` names the option the arrows reached, and typing letters jumps to the next option that starts with them. Enter, Space and Tab take the option, Escape closes the list without a change, and the focus comes back to the button after a click on an option. The list opens in the top layer (`popover="auto"`), so a click outside closes it too.
 
 ## 🗣️ Screen readers
 
@@ -66,7 +69,7 @@ Focus is always visible: a 2 px accent outline with an offset, and a ring around
 
 ## 📱 Zoom and small screens
 
-The layout reflows down to **320 px**, the width of a 1280 px window zoomed to 400 %, without horizontal page scrolling (WCAG 1.4.10). Wide tables scroll inside their card with the player column pinned, the range toolbar wraps onto a second row, and text can be zoomed to 200 % without losing content.
+The layout reflows down to **320 px**, the width of a 1280 px window zoomed to 400 %, without horizontal page scrolling (WCAG 1.4.10). Wide tables scroll inside their card with the player column pinned, the range toolbar folds its presets into the range panel on phones, and text can be zoomed to 200 % without losing content.
 
 ## 📐 Guidelines followed
 
@@ -80,7 +83,7 @@ The interface is held to a few published guidelines beyond the automated checks:
 
 ## ✅ How it is checked
 
-- 🤖 **axe-core** runs in the end-to-end tests on the overview, a player page, the comparison and the 404 page in English, Ukrainian, Polish and Dutch, in light and dark mode and with the settings open, on desktop and phone screens, with no violations. Two rules that axe leaves off by default are switched on: `label-content-name-mismatch` and `target-size`, which asks for 24 × 24 px targets or enough room around smaller ones (WCAG 2.2, 2.5.8).
+- 🤖 **axe-core** runs in the end-to-end tests on the stats, maps and matches pages, a player page, the comparison and the 404 page in English, Ukrainian, Polish and Dutch, in light and dark mode and with the settings open, on desktop and phone screens, with no violations. Two rules that axe leaves off by default are switched on: `label-content-name-mismatch` and `target-size`, which asks for 24 × 24 px targets or enough room around smaller ones (WCAG 2.2, 2.5.8).
 - ⌨️ A keyboard test checks that the first <kbd>Tab</kbd> reaches the skip link and that it moves focus to `main`.
 - 🖥️ A forced colours test checks that the chosen range and the ranking bars stay visible with system colours.
 - 📱 Five pages in four languages are checked for sideways scrolling at 320 px.

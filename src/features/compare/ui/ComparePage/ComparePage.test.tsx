@@ -2,6 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
+import { pick } from "@/test/picker";
 import { renderWithI18n } from "@/test/render";
 import { sampleSquad } from "@/test/squad";
 
@@ -23,15 +24,15 @@ describe("ComparePage", () => {
   it("starts with the two highest rated players", () => {
     renderCompare();
     const [first, second] = pickers();
-    expect(first).toHaveValue("anna");
-    expect(second).toHaveValue("bohdan");
+    expect(first).toHaveTextContent(/anna/);
+    expect(second).toHaveTextContent(/bohdan/);
   });
 
   it("reads the players from the address in any letter case", () => {
     renderCompare("/en/compare?a=CHRIS&b=anna");
     const [first, second] = pickers();
-    expect(first).toHaveValue("chris");
-    expect(second).toHaveValue("anna");
+    expect(first).toHaveTextContent(/chris/);
+    expect(second).toHaveTextContent(/anna/);
   });
 
   it("summarises the matches played together and against each other", () => {
@@ -40,7 +41,8 @@ describe("ComparePage", () => {
     expect(within(summary).getByText("2 matches, 1-1")).toBeInTheDocument();
     expect(within(summary).getByText("Never")).toBeInTheDocument();
     const shares = [...summary.querySelectorAll<HTMLElement>("dd > [aria-hidden='true'] > span")];
-    expect(shares.map((share) => share.style.inlineSize)).toEqual(["50%"]);
+    expect(shares.map((share) => share.style.flexBasis)).toEqual(["50%", "50%"]);
+    expect(within(summary).getByText(/^Form edges: /u)).toBeInTheDocument();
   });
 
   it("swaps the players and keeps the address in sync", async () => {
@@ -48,13 +50,13 @@ describe("ComparePage", () => {
     renderCompare();
     await user.click(screen.getByRole("button", { name: "Swap players" }));
     expect(window.location.search).toBe("?a=bohdan&b=anna");
-    expect(pickers()[0]).toHaveValue("bohdan");
+    expect(pickers()[0]).toHaveTextContent(/bohdan/);
   });
 
   it("swaps instead of comparing a player with themselves", async () => {
     const user = userEvent.setup();
     renderCompare();
-    await user.selectOptions(pickers()[0]!, "bohdan");
+    await pick(user, "First player", /^bohdan/);
     expect(window.location.search).toBe("?a=bohdan&b=anna");
   });
 

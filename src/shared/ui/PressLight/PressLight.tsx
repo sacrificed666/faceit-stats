@@ -25,7 +25,7 @@ const accentColour = () => {
   return colour;
 };
 
-// The ring: a red button's own red, its words on an accent fill, else the accent
+// The flash: a red button's own red, its words on an accent fill, else the accent
 const toneOf = (style: CSSStyleDeclaration) => {
   const [red = 0, green = 0, blue = 0] = (style.color.match(/\d+/g) ?? []).map(Number);
   if (red > green + 60 && red > blue + 40) return style.color;
@@ -33,7 +33,7 @@ const toneOf = (style: CSSStyleDeclaration) => {
   return style.backgroundColor === accent ? style.color : accent;
 };
 
-// A press sends a ring of light from the point of the press
+// A press lights the pressed control for a moment, in its own shape
 const PressLight = () => {
   useEffect(() => {
     // After the first page, later changes count their figures up
@@ -41,7 +41,7 @@ const PressLight = () => {
       document.documentElement.dataset.entered = "";
     }, 1300);
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => window.clearTimeout(entered);
-    // Lights the pressed control from the point of the press, in a layer above it
+    // Lays a short flash over the pressed control, cut to its corners
     const onDown = (event: PointerEvent) => {
       if (event.button !== 0 || !(event.target instanceof Element)) return;
       const control = event.target.closest<HTMLElement>(PRESSABLE);
@@ -50,16 +50,11 @@ const PressLight = () => {
       if (box.width > LARGEST.width || box.height > LARGEST.height) return;
       const style = getComputedStyle(control);
       if (!drawn(style)) return;
-      const frame = document.createElement("span");
-      frame.className = styles.frame ?? "";
-      frame.style.cssText = `left:${String(box.left)}px;top:${String(box.top)}px;width:${String(box.width)}px;height:${String(box.height)}px;border-radius:${style.borderRadius};color:${toneOf(style)}`;
-      const ring = document.createElement("span");
-      ring.className = styles.ring ?? "";
-      ring.style.left = `${String(event.clientX - box.left)}px`;
-      ring.style.top = `${String(event.clientY - box.top)}px`;
-      frame.append(ring);
-      document.body.append(frame);
-      ring.addEventListener("animationend", () => frame.remove(), { once: true });
+      const flash = document.createElement("span");
+      flash.className = styles.flash ?? "";
+      flash.style.cssText = `left:${String(box.left)}px;top:${String(box.top)}px;width:${String(box.width)}px;height:${String(box.height)}px;border-radius:${style.borderRadius};clip-path:${style.clipPath};color:${toneOf(style)}`;
+      document.body.append(flash);
+      flash.addEventListener("animationend", () => flash.remove(), { once: true });
     };
     document.addEventListener("pointerdown", onDown, { passive: true });
     return () => {

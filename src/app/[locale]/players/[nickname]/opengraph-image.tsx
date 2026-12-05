@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { imageDataUrl, OG_COLORS, OG_FONTS, OG_SIZE } from "@/features/seo/og/assets";
+import { imageDataUrl, OG_COLORS, OG_DISPLAY, OG_FONTS, OG_SIZE } from "@/features/seo/og/assets";
 import { OgAvatar, OgFrame, OgLevel } from "@/features/seo/og/components";
 import { getSquad, squadNicknames } from "@/features/squad/api/loader";
 import { findPlayer } from "@/features/squad/model/players";
@@ -39,7 +39,7 @@ const Image = async ({ params }: ImageProps) => {
   if (!player) {
     return new ImageResponse(
       <OgFrame kicker="Counter-Strike 2" name={name}>
-        <span style={{ marginTop: 120, fontSize: 88, fontWeight: 800 }}>{t("player.notFound")}</span>
+        <span style={{ ...OG_DISPLAY, marginTop: 120, fontSize: 88 }}>{t("player.notFound")}</span>
       </OgFrame>,
       { ...size, fonts: OG_FONTS },
     );
@@ -65,7 +65,8 @@ const Image = async ({ params }: ImageProps) => {
               fontSize: 84,
               fontWeight: 800,
               letterSpacing: -2,
-              lineHeight: 1,
+              lineHeight: 1.1,
+              transform: "skewX(-10deg)",
               maxWidth: 760,
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -80,7 +81,10 @@ const Image = async ({ params }: ImageProps) => {
             <span style={{ fontSize: 28, fontWeight: 600, color: OG_COLORS.muted }}>{t("metric.elo")}</span>
             {player.regionRank && player.region ? (
               <span style={{ fontSize: 26, fontWeight: 600, color: OG_COLORS.secondary, marginLeft: 12 }}>
-                {t("roster.regionRank", { rank: format.integer(player.regionRank), region: player.region })}
+                {t("roster.regionRank", { rank: format.integer(player.regionRank), region: player.region }).replace(
+                  "№",
+                  "#",
+                )}
               </span>
             ) : null}
           </div>
@@ -92,7 +96,7 @@ const Image = async ({ params }: ImageProps) => {
                   display: "flex",
                   width: 40,
                   height: 40,
-                  borderRadius: 10,
+                  borderRadius: 4,
                   alignItems: "center",
                   justifyContent: "center",
                   fontSize: 20,
@@ -117,9 +121,10 @@ const Image = async ({ params }: ImageProps) => {
               flex: 1,
               gap: 4,
               padding: "18px 24px",
-              borderRadius: 22,
+              borderRadius: 4,
               background: OG_COLORS.surface,
               border: `1px solid ${OG_COLORS.line}`,
+              borderLeft: `6px solid ${OG_COLORS.accent}`,
             }}
           >
             <span style={{ fontSize: 22, fontWeight: 600, color: OG_COLORS.muted }}>{stat.label}</span>

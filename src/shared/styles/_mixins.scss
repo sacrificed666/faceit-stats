@@ -95,9 +95,10 @@ $text: (
   white-space: nowrap;
 }
 
-// Colour changes on hover and focus
+// Colour changes on hover and focus, the edge of cut shapes and the chosen bar included
 @mixin transition-colors($duration: var(--duration)) {
-  transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+  transition-property:
+    color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, box-shadow, --edge;
   transition-timing-function: var(--ease);
   transition-duration: $duration;
 }
@@ -109,28 +110,113 @@ $text: (
   transition-duration: $duration;
 }
 
-// What is chosen: a soft fill and a fine edge of the accent, its words in the accent
+// What is chosen: a soft fill, an accent bar along the bottom and words in the accent
 @mixin chosen {
   background-color: rgb(var(--accent-rgb) / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(var(--accent-rgb) / 0.45);
+  box-shadow: inset 0 -2px 0 var(--accent);
   color: var(--chosen-text);
-  font-weight: 700;
+  font-weight: 800;
 }
 
-// The card surface of every block, lit in its corner; what sits 1rem inside is rounded 0.5rem
-@mixin panel {
-  border: 1px solid var(--line);
-  border-radius: 1.5rem;
+// A shape with its top-left and bottom-right corners cut off
+@mixin chamfer($cut: 1rem) {
+  clip-path: polygon(#{$cut} 0, 100% 0, 100% calc(100% - #{$cut}), calc(100% - #{$cut}) 100%, 0 100%, 0 #{$cut});
+}
+
+// The two cut corners of a chamfered edge, drawn just inside the cut like the straight sides
+@function chamfer-lines($cut, $color, $width: var(--edge-width)) {
+  // A box wider than the cut, so the band is never clipped where it meets a side
+  $size: calc(#{$cut} + 2 * #{$width});
+  // Distances along a 135deg gradient: the cut sits at cut / sqrt(2) from its corner
+  $near: calc(#{$cut} * 0.7071);
+  $far: calc((#{$cut} + 4 * #{$width}) * 0.7071);
+  $start: linear-gradient(
+    135deg,
+    transparent #{$near},
+    #{$color} #{$near} calc(#{$near} + #{$width}),
+    transparent calc(#{$near} + #{$width})
+  );
+  $end: linear-gradient(
+    135deg,
+    transparent calc(#{$far} - #{$width}),
+    #{$color} calc(#{$far} - #{$width}) #{$far},
+    transparent #{$far}
+  );
+  @return $start top left / #{$size} #{$size} no-repeat, $end bottom right / #{$size} #{$size} no-repeat;
+}
+
+// The whole edge of a chamfered shape: four sides and two cut corners mitred together, inside
+@function chamfer-frame($cut, $color, $width: var(--edge-width)) {
+  $line: linear-gradient(#{$color}, #{$color});
+  // A side stops where its inner line meets the cut, so the joints stay mitred
+  $side: calc(100% - #{$cut} - 0.4142 * #{$width});
+  @return chamfer-lines($cut, $color, $width), $line right top / #{$side} #{$width} no-repeat,
+    $line left bottom / #{$width} #{$side} no-repeat, $line left bottom / #{$side} #{$width} no-repeat,
+    $line right top / #{$width} #{$side} no-repeat;
+}
+
+// Keyboard focus on a cut shape: its own edge in the accent at twice the width, never a square outline
+@mixin chamfer-focus {
+  --edge: var(--accent);
+  --edge-width: 2px;
+
+  outline: none;
+}
+
+// Keyboard focus on a cut shape without an edge of its own: the same edge drawn over it
+@mixin chamfer-focus-over($cut, $color: var(--accent)) {
+  &:focus-visible {
+    position: relative;
+    outline: none;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: chamfer-frame($cut, $color, 2px);
+      pointer-events: none;
+    }
+  }
+}
+
+// A chamfered shape with a fine edge that follows the cut, its fill and edge colour
+@mixin chamfer-surface($cut, $fill, $edge: var(--line)) {
+  --edge: #{$edge};
+
+  @include chamfer($cut);
+
+  border: 0;
+  background: chamfer-frame($cut, var(--edge)), $fill;
+  background-origin: border-box;
+
+  &:focus-visible {
+    @include chamfer-focus;
+  }
+}
+
+// The card surface of every block: corners cut, a fine edge and a light in its corner
+@mixin panel($cut: 1rem) {
+  --edge: var(--line);
+
+  @include chamfer($cut);
+
+  border: 0;
+  border-radius: 0;
   background:
-    var(--glint, linear-gradient(transparent, transparent)),
+    var(--glint, linear-gradient(transparent, transparent)), chamfer-frame($cut, var(--edge)),
     radial-gradient(70% 90% at 100% 0%, rgb(var(--accent-rgb) / var(--glow-strength)), transparent 68%), var(--surface);
-  box-shadow: var(--shadow);
-  transition: border-color var(--duration) var(--ease);
+  background-origin: border-box;
+  transition: --edge var(--duration) var(--ease);
+
+  // The cut corners would clip a square outline, so focus thickens the edge instead
+  &:focus-visible {
+    @include chamfer-focus;
+  }
 
   // Under a mouse the edge warms and the surface lights up where the pointer is
   @media (hover: hover) and (pointer: fine) {
     &:hover {
-      border-color: rgb(var(--accent-rgb) / 0.32);
+      --edge: rgb(var(--accent-rgb) / 0.4);
       --glint: radial-gradient(
           20rem circle at var(--pointer-x, -999px) var(--pointer-y, -999px),
           rgb(var(--accent-rgb) / 0.07),
@@ -141,13 +227,25 @@ $text: (
   }
 
   @media (forced-colors: active) {
-    border-color: CanvasText;
+    border: 1px solid CanvasText;
   }
 
   @media print {
     background: var(--surface);
-    box-shadow: none;
+    box-shadow: inset 0 0 0 1px var(--line);
     break-inside: avoid;
+  }
+}
+
+// Something new on the page comes in with a short fade and a small rise
+@mixin enter($rise: 0.25rem) {
+  transition:
+    opacity 0.2s var(--ease-out),
+    translate 0.2s var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 $rise;
   }
 }
 
@@ -169,7 +267,7 @@ $text: (
     var(--surface);
 }
 
-// A panel with a table that scrolls sideways
+// A panel with a table that scrolls sideways, and only sideways
 @mixin table-panel {
   @include panel;
   @include scroll-edges;
@@ -177,6 +275,8 @@ $text: (
 
   position: relative;
   overflow-x: auto;
+  // A skipped section can report a stale height, which must not read as scrolling
+  overflow-y: hidden;
 }
 
 // A column header of a data table
@@ -207,28 +307,30 @@ $text: (
 
 // A card grid whose columns fit its cards; fitGrid() sets them
 @mixin fit-grid {
-  --cols: 1;
+  --cols: var(--cols-base, 1);
 
   display: grid;
   grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
 
   > * {
-    --span: 1;
+    --span: var(--span-base, 1);
 
     grid-column: span var(--span) / span var(--span);
   }
 
   // Each breakpoint falls back to narrower ones: a property cannot refer to itself
-  $chain: "1";
+  $chain: "var(--cols-base, 1)";
+  $span: "var(--span-base, 1)";
 
   @each $breakpoint in ("sm", "md", "lg", "xl", "2xl") {
     $chain: "var(--cols-#{$breakpoint}, #{$chain})";
+    $span: "var(--span-#{$breakpoint}, #{$span})";
 
     @include from($breakpoint) {
       --cols: #{$chain};
 
       > * {
-        --span: var(--span-#{$breakpoint}, 1);
+        --span: #{$span};
       }
     }
   }
@@ -269,26 +371,61 @@ $text: (
   }
 }
 
-// The small accent line above a page title
+// The small accent line above a page title, led by a slanted stripe
 @mixin kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
   color: var(--accent-text);
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  font-weight: 800;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
 
   @include text(xs);
+
+  &::before {
+    content: "";
+    flex-shrink: 0;
+    width: 1.75rem;
+    height: 0.25rem;
+    background-color: var(--accent);
+    transform: skewX(-24deg);
+  }
 }
 
-// The title of a page
-@mixin page-title {
-  color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+// Heavy italic capitals, the voice of titles and big figures
+@mixin display {
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.015em;
+  text-transform: uppercase;
+}
 
-  @include text("4xl");
+// Small capitals with wide tracking, for labels over figures; a long word breaks with a hyphen
+@mixin label-caps {
+  color: var(--ink-muted);
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+// The title of a page, in heavy italic capitals
+@mixin page-title {
+  @include display;
+
+  color: var(--ink);
+  // A narrow phone shrinks the title, so a long word such as Wedstrijden still fits
+  font-size: clamp(2rem, 11.5vw, 2.5rem);
+  line-height: 0.95;
+  overflow-wrap: break-word;
+  hyphens: auto;
 
   @include from(sm) {
-    @include text("6xl");
+    font-size: 3.625rem;
   }
 }
 
@@ -305,49 +442,56 @@ $text: (
   }
 }
 
-// A rounded button with an outline
+// A button with cut corners and an outline
 @mixin pill-outline {
+  @include chamfer-surface(0.5rem, transparent, var(--line-strong));
+
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 9999px;
   padding: 0.5rem 1rem;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 
   @include text(sm);
   @include transition-colors;
 
   @include hover {
-    border-color: var(--accent);
+    --edge: var(--accent);
+
     background-color: rgb(var(--accent-rgb) / 0.08);
     color: var(--accent-text);
   }
-}
 
-// A rounded button in the accent colour
-@mixin pill-accent {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  border-radius: 9999px;
-  padding: 0.5rem 1rem;
-  background-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 700;
-
-  @include text(sm);
-  @include transition-transform;
-
-  @include hover {
-    translate: 0 -0.125rem;
+  @media (forced-colors: active) {
+    border: 1px solid ButtonText;
   }
 }
 
-// A small rounded label such as a badge
+// A button with cut corners in the accent colour
+@mixin pill-accent {
+  @include chamfer(0.5rem);
+
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  background-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 800;
+
+  @include text(sm);
+  @include transition-colors;
+  @include chamfer-focus-over(0.5rem, var(--accent-ink));
+
+  @include hover {
+    background-color: color-mix(in oklab, var(--accent), white 12%);
+  }
+}
+
+// A small square label such as a badge
 @mixin chip {
-  border-radius: 0.375rem;
+  border-radius: 0.1875rem;
   padding: 0.125rem 0.375rem;
   font-size: 0.6875rem;
   font-weight: 700;

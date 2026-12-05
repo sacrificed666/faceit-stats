@@ -15,7 +15,7 @@ describe("ErrorScreen", () => {
     render(<ErrorScreen t={i18nFor("en").t} home="/en" digest="abc123" onRetry={onRetry} />);
     expect(screen.getByRole("heading", { level: 1, name: "Something went wrong" })).toBeInTheDocument();
     expect(screen.getByText("Error reference: abc123")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Squad overview" })).toHaveAttribute("href", "/en");
+    expect(screen.getByRole("link", { name: "Stats" })).toHaveAttribute("href", "/en");
     await userEvent.setup().click(screen.getByRole("button", { name: "Try again" }));
     expect(onRetry).toHaveBeenCalledOnce();
   });

@@ -57,6 +57,18 @@ export const leader = (first: number | null, second: number | null, higherIsBett
   return first > second === higherIsBetter ? "first" : "second";
 };
 
+// How many rows each side leads, leaving out ties and rows that are not ranked
+export const edges = (
+  rows: ReadonlyArray<{ first: number | null; second: number | null; ranked?: boolean }>,
+): { first: number; second: number } => {
+  const count = { first: 0, second: 0 };
+  for (const row of rows) {
+    const side = row.ranked === false ? null : leader(row.first, row.second);
+    if (side) count[side] += 1;
+  }
+  return count;
+};
+
 // The two players from the address, falling back to the top two
 export const pickPair = (
   nicknames: readonly string[],

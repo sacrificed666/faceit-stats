@@ -17,12 +17,14 @@ describe("sitemap.xml", () => {
     vi.unstubAllEnvs();
   });
 
-  it("lists the overview and the comparison in every language with their alternates", async () => {
+  it("lists the stats, maps, matches and compare pages in every language with their alternates", async () => {
     vi.stubEnv("SITE_URL", "https://faceit.example");
     getSquad.mockResolvedValue({ status: "unavailable", reason: "unreachable", updatedAt: UPDATED_AT });
     const entries = await sitemap();
     expect(entries.map((entry) => entry.url)).toEqual([
       ...LOCALES.map((locale) => `https://faceit.example/${locale}`),
+      ...LOCALES.map((locale) => `https://faceit.example/${locale}/maps`),
+      ...LOCALES.map((locale) => `https://faceit.example/${locale}/matches`),
       ...LOCALES.map((locale) => `https://faceit.example/${locale}/compare`),
     ]);
     expect(entries[0]?.lastModified).toBeUndefined();
@@ -37,7 +39,7 @@ describe("sitemap.xml", () => {
     const players = [makePlayer({ nickname: "anna", avatar: "https://cdn.example/a.jpg?w=1&h=1" })];
     getSquad.mockResolvedValue({ status: "ready", players, failed: [], updatedAt: UPDATED_AT });
     const entries = await sitemap();
-    expect(entries).toHaveLength(LOCALES.length * 3);
+    expect(entries).toHaveLength(LOCALES.length * 5);
     const anna = entries.find((entry) => entry.url === "https://faceit.example/de/players/anna");
     expect(anna).toMatchObject({
       lastModified: new Date(UPDATED_AT),

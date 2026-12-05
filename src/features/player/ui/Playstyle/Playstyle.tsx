@@ -6,7 +6,7 @@ import { useI18n } from "@/shared/i18n/useI18n";
 import EmptyState from "@/shared/ui/EmptyState/EmptyState";
 import Meter from "@/shared/ui/Meter/Meter";
 import Section from "@/shared/ui/Section/Section";
-import StatTile from "@/shared/ui/StatTile/StatTile";
+import StatBand, { BandMarks, BandSplit } from "@/shared/ui/StatBand/StatBand";
 
 import styles from "./Playstyle.module.scss";
 
@@ -24,23 +24,35 @@ const Playstyle = ({ player }: PlaystyleProps) => {
     <Section id="lifetime" title={t("lifetime.title")} description={t("lifetime.description")}>
       {lifetime ? (
         <div className={styles.lifetime}>
-          <dl className={styles.tiles}>
-            <StatTile label={t("lifetime.matches")} value={format.integer(lifetime.matches)} />
-            <StatTile
-              label={t("lifetime.winRate")}
-              value={<MetricValue metric="winRate" value={lifetime.winRate} digits={0} />}
-            />
-            <StatTile label={t("lifetime.kd")} value={<MetricValue metric="kd" value={lifetime.kd} />} />
-            <StatTile
-              label={t("lifetime.hs")}
-              value={<MetricValue metric="hsPercent" value={lifetime.hsPercent} digits={0} />}
-            />
-            <StatTile
-              label={t("lifetime.adr")}
-              value={lifetime.adr === null ? "-" : <MetricValue metric="adr" value={lifetime.adr} />}
-            />
-            <StatTile label={t("lifetime.streak")} value={format.integer(lifetime.longestWinStreak)} />
-          </dl>
+          <StatBand
+            columns={6}
+            items={[
+              { key: "matches", label: t("lifetime.matches"), value: format.integer(lifetime.matches) },
+              {
+                key: "winRate",
+                label: t("lifetime.winRate"),
+                value: <MetricValue metric="winRate" value={lifetime.winRate} digits={0} />,
+                picture: <BandSplit good={lifetime.winRate} bad={100 - lifetime.winRate} />,
+              },
+              { key: "kd", label: t("lifetime.kd"), value: <MetricValue metric="kd" value={lifetime.kd} /> },
+              {
+                key: "hs",
+                label: t("lifetime.hs"),
+                value: <MetricValue metric="hsPercent" value={lifetime.hsPercent} digits={0} />,
+              },
+              {
+                key: "adr",
+                label: t("lifetime.adr"),
+                value: lifetime.adr === null ? "-" : <MetricValue metric="adr" value={lifetime.adr} />,
+              },
+              {
+                key: "streak",
+                label: t("lifetime.streak"),
+                value: format.integer(lifetime.longestWinStreak),
+                picture: <BandMarks count={lifetime.longestWinStreak} />,
+              },
+            ]}
+          />
           <div className={styles.meters}>
             <Meter
               label={t("lifetime.entryRate")}

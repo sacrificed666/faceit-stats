@@ -5,7 +5,7 @@
   z-index: 30;
 }
 
-// One row from sm up; on phones the navigation moves under the logo
+// The logo and the settings in one row; from sm the tabs sit between them
 .bar {
   display: flex;
   max-width: var(--layout-width);
@@ -62,17 +62,20 @@
   }
 }
 
+// The name sits by the logo on phones and wide screens; tablets give the room to the tabs
 .name {
   @include truncate;
-}
-
-.nav {
-  order: 9999;
-  width: 100%;
 
   @include from(sm) {
-    order: 0;
-    width: auto;
+    @include below(lg) {
+      @include visually-hidden;
+    }
+  }
+}
+
+// On phones the navigation is a tab bar at the bottom of the screen
+.nav {
+  @include from(sm) {
     margin-left: 1rem;
   }
 

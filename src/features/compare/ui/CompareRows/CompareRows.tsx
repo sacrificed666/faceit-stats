@@ -2,7 +2,7 @@
 
 import type { ReactNode } from "react";
 
-import { leader } from "@/features/compare/model/compare";
+import { leader, type Leader } from "@/features/compare/model/compare";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { cx } from "@/shared/lib/cx";
 
@@ -13,7 +13,9 @@ export interface CompareRow {
   label: ReactNode;
   first: number | null;
   second: number | null;
-  display: (value: number, side: "first" | "second") => string;
+  display: (value: number) => string;
+  // A small line under a value, such as the matches behind a win rate
+  detail?: (side: "first" | "second") => string | null;
   ranked?: boolean;
 }
 
@@ -24,42 +26,51 @@ interface CompareRowsProps {
   rows: readonly CompareRow[];
 }
 
-// A bar that grows away from the metric names in the middle
-const Bar = ({
-  value,
-  max,
-  strong,
-  side,
-}: {
-  value: number | null;
-  max: number;
-  strong: boolean;
-  side: "start" | "end";
-}) => {
-  const width = value === null || max <= 0 ? 0 : Math.max((value / max) * 100, value > 0 ? 2 : 0);
+// Each side's share of the two values as one bar, the leader's part in orange
+const Split = ({ first, second, ahead }: { first: number | null; second: number | null; ahead: Leader }) => {
+  const total = (first ?? 0) + (second ?? 0);
+  if (first === null || second === null || total <= 0) {
+    return <span aria-hidden="true" className={cx(styles.split, styles.bare)} />;
+  }
+  const share = (first / total) * 100;
   return (
-    <div aria-hidden="true" className={cx(styles.track, side === "start" && styles.towardsStart)}>
-      <div
-        className={cx(
-          styles.bar,
-          side === "start" ? styles.roundStart : styles.roundEnd,
-          strong ? cx(styles.strong, "mark") : "mark-muted",
-        )}
-        style={{ width: `${width}%` }}
+    <span aria-hidden="true" className={styles.split}>
+      <span
+        className={cx(styles.part, styles.partFirst, ahead === "first" ? cx(styles.lead, "mark") : "mark-muted")}
+        style={{ flexBasis: `${share.toFixed(1)}%` }}
       />
-    </div>
+      <span
+        className={cx(styles.part, styles.partSecond, ahead === "second" ? cx(styles.lead, "mark") : "mark-muted")}
+        style={{ flexBasis: `${(100 - share).toFixed(1)}%` }}
+      />
+    </span>
   );
 };
 
-// Two players mirrored around the metric names, the better value in bold
+// A value with its small line, or a dash without one
+const Value = ({ row, side, ahead }: { row: CompareRow; side: "first" | "second"; ahead: Leader }) => {
+  const number = row[side];
+  const detail = row.detail?.(side);
+  return (
+    <>
+      <span className={cx(styles.value, ahead === side && styles.ahead)}>
+        {number === null ? "-" : row.display(number)}
+      </span>
+      {detail ? <span className={styles.detail}>{detail}</span> : null}
+    </>
+  );
+};
+
+// Two players at the edges, each metric between them over a bar of their shares
 const CompareRows = ({ caption, firstName, secondName, rows }: CompareRowsProps) => {
   const { t } = useI18n();
+
   return (
     <div className={styles.scroller}>
       <table className={styles.table}>
         <caption className="visually-hidden">{caption}</caption>
         <thead>
-          <tr className={styles.names}>
+          <tr>
             <th scope="col" className={cx(styles.name, styles.start)}>
               {firstName}
             </th>
@@ -74,26 +85,22 @@ const CompareRows = ({ caption, firstName, secondName, rows }: CompareRowsProps)
         <tbody>
           {rows.map((row) => {
             const ahead = row.ranked === false ? null : leader(row.first, row.second);
-            const max = Math.max(row.first ?? 0, row.second ?? 0);
             const note =
               ahead === null ? "" : t("compare.better", { player: ahead === "first" ? firstName : secondName });
             return (
               <tr key={row.key} className={styles.row}>
                 <td className={cx(styles.cell, styles.start)}>
-                  <span className={cx(styles.value, ahead === "first" && styles.ahead)}>
-                    {row.first === null ? "-" : row.display(row.first, "first")}
-                  </span>
-                  <Bar value={row.first} max={max} strong={ahead === "first"} side="start" />
+                  <Value row={row} side="first" ahead={ahead} />
                 </td>
                 <th scope="row" className={styles.metric}>
-                  {row.label}
-                  {note ? <span className="visually-hidden">{`, ${note}`}</span> : null}
+                  <span className={styles.label}>
+                    {row.label}
+                    {note ? <span className="visually-hidden">{`, ${note}`}</span> : null}
+                  </span>
+                  <Split first={row.first} second={row.second} ahead={ahead} />
                 </th>
                 <td className={cx(styles.cell, styles.end)}>
-                  <span className={cx(styles.value, ahead === "second" && styles.ahead)}>
-                    {row.second === null ? "-" : row.display(row.second, "second")}
-                  </span>
-                  <Bar value={row.second} max={max} strong={ahead === "second"} side="end" />
+                  <Value row={row} side="second" ahead={ahead} />
                 </td>
               </tr>
             );

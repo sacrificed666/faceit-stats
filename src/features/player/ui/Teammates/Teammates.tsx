@@ -3,7 +3,6 @@
 import type { SquadMate } from "@/features/player/model/profile";
 import type { PlayerView } from "@/features/squad/model/squad";
 import type { Teammate } from "@/features/squad/model/together";
-import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import PlayerName from "@/features/squad/ui/PlayerName/PlayerName";
 import { useI18n } from "@/shared/i18n/useI18n";
 import BarList from "@/shared/ui/BarList/BarList";
@@ -28,7 +27,9 @@ const Teammates = ({ view, squad, mates }: TeammatesProps) => {
       {
         id: mate.id,
         value: mate.winRate,
-        display: <MetricValue metric="winRate" value={mate.winRate} digits={0} />,
+        display: format.percent(mate.winRate, 0),
+        // Mates the player wins at least as often with stay orange, the rest fade
+        emphasis: Math.round(mate.winRate) >= Math.round(view.summary.winRate),
         label: <PlayerName player={player} size={26} />,
         detail: t("teammates.detail", { count: mate.matches, record: `${mate.wins}-${mate.matches - mate.wins}` }),
       },

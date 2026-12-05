@@ -1,9 +1,10 @@
 "use client";
 
-import { contextFor, type ProfileData } from "@/features/player/model/profile";
+import { averagesFor, teammatesIn, type ProfileData } from "@/features/player/model/profile";
 import { mapImages } from "@/features/squad/model/maps";
 import { viewPlayer } from "@/features/squad/model/squad";
 import { useRange } from "@/features/squad/model/useRange";
+import EloLadder from "@/features/squad/ui/EloLadder/EloLadder";
 import { MapImagesProvider } from "@/features/squad/ui/MapThumb/MapThumb";
 import RangeToolbar from "@/features/squad/ui/RangeToolbar/RangeToolbar";
 import { useI18n } from "@/shared/i18n/useI18n";
@@ -26,10 +27,11 @@ interface PlayerProfileProps {
 const PlayerProfile = ({ data }: PlayerProfileProps) => {
   const { t } = useI18n();
   const range = useRange();
-  const context = contextFor(data, range);
-  if (!context) return null;
+  const averages = averagesFor(data, range);
+  if (!averages) return null;
   const view = viewPlayer(data.player, range, data.updatedAt);
   const squad = new Map(data.squad.map((mate) => [mate.id, mate]));
+  const mates = new Map(data.mates);
   const sections = [
     { id: "form", label: t("section.form") },
     { id: "trend", label: t("section.trend") },
@@ -42,12 +44,13 @@ const PlayerProfile = ({ data }: PlayerProfileProps) => {
   return (
     <MapImagesProvider images={mapImages([data.player])}>
       <div className={styles.profile} data-query-scope="">
+        <EloLadder players={data.squad} highlight={data.player.id} />
         <RangeToolbar sections={sections} />
-        <FormSummary view={view} averages={context.averages} />
-        <PlayerTrend view={view} averages={context.averages} />
+        <FormSummary view={view} averages={averages} />
+        <PlayerTrend view={view} averages={averages} />
         <PlayerMaps view={view} />
-        <MatchHistory view={view} squad={squad} mates={new Map(context.mates)} />
-        <Teammates view={view} squad={squad} mates={context.teammates} />
+        <MatchHistory view={view} squad={squad} mates={mates} />
+        <Teammates view={view} squad={squad} mates={teammatesIn(view.matches, mates)} />
         <Playstyle player={data.player} />
         <SquadLinks squad={data.squad} current={data.player.id} />
       </div>
