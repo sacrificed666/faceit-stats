@@ -36,7 +36,7 @@ flowchart TB
 | Feature            | Segments             | Responsibility                                                               |
 | ------------------ | -------------------- | ---------------------------------------------------------------------------- |
 | 🧑‍🤝‍🧑 `squad`         | `api`, `model`, `ui` | Loading the squad from FACEIT, ranges, statistics, levels, maps, duos, names |
-| 📊 `dashboard`     | `model`, `ui`        | The squad overview, the recent matches feed and the records                  |
+| 📊 `dashboard`     | `model`, `ui`        | The stats, maps and matches pages, their shell and their sections            |
 | 👤 `player`        | `model`, `ui`        | The player page and the per-range context it receives from the server        |
 | ⚔️ `compare`       | `model`, `ui`        | The comparison of two players                                                |
 | ⚙️ `settings`      | `model`, `ui`        | The settings panel: the theme in `localStorage` and the language links       |
@@ -79,13 +79,13 @@ flowchart LR
 
 Each page sends only what it shows:
 
-| Page        | Payload                                                                                                                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 🧑‍🤝‍🧑 Overview | Every player with up to 100 matches, without lifetime and map statistics                                                        |
-| 👤 Player   | One player with matches, lifetime and maps, the names and levels of the squad, and squad averages and teammates for every range |
-| ⚔️ Compare  | Every player with matches and lifetime numbers, without map statistics                                                          |
+| Page                    | Payload                                                                                                                          |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 📊 Stats, maps, matches | Every player with up to 100 matches, without lifetime and map statistics                                                         |
+| 👤 Player               | One player with matches, lifetime and maps, the names and levels of the squad, squad averages for every range and shared lineups |
+| ⚔️ Compare              | Every player with matches and lifetime numbers, without map statistics                                                           |
 
-The player page prepares squad averages, teammates and the squad mates of every match on the server for all six ranges (`src/features/player/model/profile.ts`), so the other players' matches never travel to the browser.
+The player page prepares the squad averages on the server for every range there is, 1 to 100 matches and 1 to 365 days, from running totals of each player's matches. They travel as the counts where they change, with as many digits as a page needs, about 13 KB instead of 60 KB, since many day counts share the same matches. The page also lists the squad mates of every match the player shared (`src/features/player/model/profile.ts`). The browser picks the averages of a range by its count and counts teammates from the matches of the range, so the other players' matches never travel to the browser. The derived rating and survival of a match are rounded to four and two decimals when they are parsed, which keeps every match about 25 characters shorter in the page.
 
 ## 🛰️ FACEIT client
 
@@ -175,23 +175,27 @@ Catalogs live in `src/shared/i18n/messages`, one typed file per language. Server
 
 Everything below is a pure function with tests next to it.
 
-| Module                                 | Responsibility                                                                                                                 |
-| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| `features/squad/model/range.ts`        | The six ranges, parsing `?range=` and picking the matches of a day or match range                                              |
-| `features/squad/model/stats.ts`        | `summarize()` averages every per-match number like FACEIT does; `rank()` gives tied values the same place; `rollingAverage()`  |
-| `features/squad/model/rating.ts`       | The HLTV 1.0 rating of a match and the share of rounds survived                                                                |
-| `features/squad/model/metrics.ts`      | Labels, digits and the good and weak thresholds of every metric, and `metricTone()` that colours a value                       |
-| `features/squad/model/maps.ts`         | Map names and keys, and `mapImages()`: the picture of every map from the squad's lifetime statistics                           |
-| `features/squad/model/squad.ts`        | The view model: `viewPlayers()` cuts each player to the range, squad averages, ranks, map columns and cells, trend series      |
-| `features/squad/model/form.ts`         | Current and longest streaks                                                                                                    |
-| `features/squad/model/together.ts`     | Lineups, duos, teammates and lineup sizes                                                                                      |
-| `features/squad/model/levels.ts`       | FACEIT CS2 level thresholds, colours and the progress to the next level                                                        |
-| `features/dashboard/model/activity.ts` | The recent matches feed: one entry per match with every squad member on their side                                             |
-| `features/dashboard/model/records.ts`  | Single-match records with eligibility rules, the longest streak and aces                                                       |
-| `features/compare/model/compare.ts`    | Shared matches of two players, their record together and against each other, the leader of a row and the pair from the address |
-| `features/player/model/profile.ts`     | The per-range context of a player page and slimmer players for the browser                                                     |
-| `shared/lib/scale.ts`                  | Nice chart scales with round ticks                                                                                             |
-| `shared/lib/format.ts`                 | Numbers, signed differences, percentages, dates in any time zone, relative times, lists and country names                      |
+| Module                                  | Responsibility                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `features/squad/model/range.ts`         | Ranges of 1 to 365 days or 1 to 100 matches, the six presets, parsing `?range=` and picking the matches of a range             |
+| `features/squad/model/stats.ts`         | `summarize()` averages every per-match number like FACEIT does; `rank()` gives tied values the same place; `rollingAverage()`  |
+| `features/squad/model/rating.ts`        | The HLTV 1.0 rating of a match and the share of rounds survived                                                                |
+| `features/squad/model/metrics.ts`       | Labels, digits and the good and weak thresholds of every metric, and `metricTone()` that colours a value                       |
+| `features/squad/model/maps.ts`          | Map names and keys, and `mapImages()`: the picture of every map from the squad's lifetime statistics                           |
+| `features/squad/model/squad.ts`         | The view model: `viewPlayers()` cuts each player to the range, squad averages, ranks, map columns and cells, trend series      |
+| `features/squad/model/form.ts`          | Current and longest streaks                                                                                                    |
+| `features/squad/model/together.ts`      | Lineups, duos, teammates and lineup sizes                                                                                      |
+| `features/squad/model/levels.ts`        | FACEIT CS2 level thresholds, colours and the progress to the next level                                                        |
+| `features/dashboard/model/activity.ts`  | The recent matches feed: one entry per match with every squad member on their side, and its player, map and together filters   |
+| `features/dashboard/model/ladder.ts`    | The ELO line of the ladder, the lanes that keep marks apart, and the level bands it crosses                                    |
+| `features/dashboard/model/standings.ts` | The order of the standings by any column, players without matches last except for ELO                                          |
+| `features/dashboard/model/useLineup.ts` | The lineup in the address and its players, shared by the veto card and the map pool                                            |
+| `features/dashboard/model/veto.ts`      | Results per map for a lineup, win rates steadied by five even matches, the maps to play and ban, and the lineup in the address |
+| `features/dashboard/model/records.ts`   | Single-match records with eligibility rules, the longest streak and aces                                                       |
+| `features/compare/model/compare.ts`     | Shared matches of two players, their record together and against each other, the leader of a row and the pair from the address |
+| `features/player/model/profile.ts`      | The per-range context of a player page and slimmer players for the browser                                                     |
+| `shared/lib/scale.ts`                   | Nice chart scales with round ticks, and robust ones that end at Tukey's upper fence, so a rare peak does not stretch them      |
+| `shared/lib/format.ts`                  | Numbers, signed differences, percentages, dates in any time zone, relative times, lists and country names                      |
 
 ### 🤝 How shared matches are found
 
@@ -199,15 +203,15 @@ FACEIT's match statistics contain a match id per player. Squad members who share
 
 ## 🎚️ Client state
 
-| State                        | Where it lives                                                                                                                                    |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🎚️ Range and compared pair   | The `range`, `a` and `b` search parameters, read with `useSyncExternalStore` and updated with `history.replaceState`, so the pages stay static    |
-| 🌗 Theme                     | `localStorage` and `data-theme` on `<html>`, applied by an inline script in `<head>` before the first paint, together with the `theme-color` meta |
-| 🕒 Time zone, clock          | `useSyncExternalStore` with a UTC server snapshot; the inline script already rewrites `<time>` elements in the visitor's zone before hydration    |
-| 🔀 Sorting, metrics, filters | Plain `useState` inside each section                                                                                                              |
-| 🖼️ Map pictures              | Collected once per page with `mapImages()` and shared with every `MapThumb` through `MapImagesProvider`, a React context                          |
+| State                        | Where it lives                                                                                                                                       |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🎚️ Range, pair and lineup    | The `range`, `a`, `b` and `lineup` search parameters, read with `useSyncExternalStore` and updated with `history.replaceState`, so pages stay static |
+| 🌗 Theme                     | `localStorage` and `data-theme` on `<html>`, applied by an inline script in `<head>` before the first paint, together with the `theme-color` meta    |
+| 🕒 Time zone, clock          | `useSyncExternalStore` with a UTC server snapshot; the inline script already rewrites `<time>` elements in the visitor's zone before hydration       |
+| 🔀 Sorting, metrics, filters | Plain `useState` inside each section                                                                                                                 |
+| 🖼️ Map pictures              | Collected once per page with `mapImages()` and shared with every `MapThumb` through `MapImagesProvider`, a React context                             |
 
-When the address asks for something other than the prerendered default (`?range=`, `?a=`, `?b=`), the inline script marks the page as pending and the data sections stay hidden until React has applied the address, so visitors never see the default range flash before their own.
+When the address asks for something other than the prerendered default (`?range=`, `?a=`, `?b=`, `?lineup=`), the inline script marks the page as pending and the data sections stay hidden until React has applied the address, so visitors never see the default range flash before their own.
 
 > [!TIP]
 > If JavaScript fails to load, a CSS animation reveals the data after three seconds anyway, so a pending page can never stay blank.

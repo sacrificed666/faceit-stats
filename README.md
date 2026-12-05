@@ -9,20 +9,22 @@ A dashboard that puts a squad of friends side by side on **FACEIT CS2**: ELO and
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/images/desktop-dark.jpg" />
-  <img src="./docs/images/desktop-light.jpg" alt="Squad overview with the average ELO, squad K/D, win rate, shared matches and player cards" />
+  <img src="./docs/images/desktop-light.jpg" alt="The stats page with the podium, the ELO ladder, the squad figures and the standings" />
 </picture>
 
 ## ✨ Highlights
 
-- 🧑‍🤝‍🧑 **Squad overview**: average ELO, squad K/D and win rate, matches played together and the hottest streak at a glance
-- 🃏 **Player cards**: level badge, ELO with the progress to the next level, region ranking, rating, K/D, ADR, win rate, last five results and when they last played
+- 📺 **A broadcast look**: heavy italic capitals, cut corners and slanted orange stripes, like the scoreboard of a CS2 stream, in light and dark
+- 🥇 **Podium and ELO ladder**: the top three on their steps, and every player on one ELO line over the FACEIT level bands
+- 🧑‍🤝‍🧑 **Squad at a glance**: squad K/D and win rate, matches played together and the hottest streak in one band
+- 🃏 **Standings**: one board for every player, a sortable table with medals or cards with the level, ELO progress, region ranking, rating, K/D, ADR, win rate, last five results and the last match
 - ⭐ **Rating 1.0 and survival**: an HLTV 1.0 rating and the share of rounds survived for every match, calculated from the FACEIT statistics
 - 🚦 **Highlighted numbers**: good values in green and weak ones in red, with the same thresholds in every card, table and chart
-- 🕹️ **Recent matches**: one compact feed for the whole squad with map pictures, where a match played together appears once with everyone who played
-- 🏆 **Leaderboard**: every player and metric in one sortable table, with medals for the top three of each column
+- 🕹️ **Recent matches**: one compact feed for the whole squad with map pictures, where a match played together appears once with everyone who played, filtered by player, map or matches played together
 - 📊 **Rankings**: ranked bars for rating, K/D, K/R, ADR, headshots or win rate against the squad average
-- 📈 **Trends**: one small chart per player on a shared scale, with a five-match rolling average
-- 🗺️ **Map pool**: a heatmap of win rate, K/D or picks for every player and map with the map pictures, plus the whole squad
+- 📈 **Trends**: one small chart per player on a shared scale that a single lucky match does not stretch, with a five-match rolling average
+- 🗺️ **Map pool**: a heatmap of win rate, K/D, rating, ADR or picks for every player and map with the map pictures, plus the whole squad
+- 🧩 **Lineup veto**: pick who is playing and see the maps to play and to ban first, from their win rates with small samples held near even, kept in the address
 - 🤝 **Playing together**: duos and lineups detected from shared match ids, with their win rates
 - 🏅 **Records**: best rating, most kills, highest ADR, best K/D, headshot machine, MVPs, the longest win streak and the ace club
 - 👤 **Player pages**: current form against the squad, a trend chart, maps next to their all-time numbers, a filterable match history with ratings and FACEIT match rooms, teammates, lifetime and playstyle statistics
@@ -36,13 +38,13 @@ A dashboard that puts a squad of friends side by side on **FACEIT CS2**: ELO and
 - 🛡️ **Safe**: the API key never leaves the server, FACEIT data is validated, strict security headers
 
 <p align="center">
-  <img src="./docs/images/mobile-dark.jpg" alt="Squad overview on a phone" width="260" />
+  <img src="./docs/images/mobile-dark.jpg" alt="The stats page on a phone" width="260" />
   <img src="./docs/images/mobile-player-light.jpg" alt="A player page on a phone, in Ukrainian and light mode" width="260" />
 </p>
 
 ![A player page with the level, ELO progress and current form](./docs/images/player-dark.jpg)
 
-![The leaderboard with medals for the top three](./docs/images/leaderboard-dark.jpg)
+![The standings with medals for the top three of every column](./docs/images/standings-dark.jpg)
 
 ![Two players compared side by side, with their record together and mirrored bars for every metric](./docs/images/compare-dark.jpg)
 
@@ -103,7 +105,7 @@ docker compose -f compose.yaml -f docker/development.yaml up --watch   # or: mak
 | Guide                                           | Topics                                                     |
 | ----------------------------------------------- | ---------------------------------------------------------- |
 | 🏁 [Getting started](./docs/getting-started.md) | API key, environment variables, scripts and project layout |
-| ✨ [Features](./docs/features.md)               | Everything the overview, player and compare pages show     |
+| ✨ [Features](./docs/features.md)               | Everything the squad, player and compare pages show        |
 | 🏗️ [Architecture](./docs/architecture.md)       | Layers, data flow, FACEIT client, caching and rendering    |
 | 🎨 [Design system](./docs/design.md)            | Tokens, themes, charts, colour rules and layout            |
 | 🌍 [Localization](./docs/i18n.md)               | Languages, addresses, plurals, dates and adding a language |

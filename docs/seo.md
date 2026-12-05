@@ -2,7 +2,7 @@
 
 ## 🏷️ Metadata
 
-| Field                    | Squad overview                              | Player page                                        | Compare                                 |
+| Field                    | Stats                                       | Player page                                        | Compare                                 |
 | ------------------------ | ------------------------------------------- | -------------------------------------------------- | --------------------------------------- |
 | 🏷️ Title                 | `Stats` (the in-app name of the language)   | `sacrificed · Stats`                               | `Compare players · Stats`               |
 | 📝 Description           | What the dashboard compares                 | Level, ELO and the last 20 matches in one sentence | What the comparison shows               |
@@ -44,7 +44,7 @@ The cards use Montserrat from `src/shared/assets/fonts` in the Latin, Latin Exte
 
 ## 🗺️ Sitemap and robots
 
-- 🗺️ `/sitemap.xml` lists the overview, the compare page and every player page in all ten languages, each with its `hreflang` alternates, the time of the last update and the player's avatar as an image entry.
+- 🗺️ `/sitemap.xml` lists the stats, maps, matches and compare pages and every player page in all ten languages, each with its `hreflang` alternates, the time of the last update and the player's avatar as an image entry.
 - 🤖 `/robots.txt` allows everything in production and points to the sitemap.
 
 > [!NOTE]
@@ -54,11 +54,11 @@ The cards use Montserrat from `src/shared/assets/fonts` in the Latin, Latin Exte
 
 Every page includes JSON-LD in its language (`inLanguage`), escaped so that a nickname can never close the script tag:
 
-| Page              | Types                                                                                                            |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 🧑‍🤝‍🧑 Squad overview | `WebSite` and an `ItemList` of player pages                                                                      |
-| 👤 Player page    | `ProfilePage` with a `Person` (image, nationality and `sameAs` links to FACEIT and Steam) and a `BreadcrumbList` |
-| ⚔️ Compare        | `WebPage` that belongs to the site and a `BreadcrumbList` back to the squad                                      |
+| Page                            | Types                                                                                                            |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| 📊 Stats                        | `WebSite` and an `ItemList` of player pages                                                                      |
+| 👤 Player page                  | `ProfilePage` with a `Person` (image, nationality and `sameAs` links to FACEIT and Steam) and a `BreadcrumbList` |
+| 🗺️ Maps, 🕹️ Matches, ⚔️ Compare | `WebPage` that belongs to the site and a `BreadcrumbList` back to the stats page (`pageSchema`)                  |
 
 > [!TIP]
 > Validate changes with the [Rich Results Test](https://search.google.com/test/rich-results) or the [Schema Markup Validator](https://validator.schema.org/), and check share cards with the preview of the network you post to.

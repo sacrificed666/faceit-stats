@@ -199,6 +199,6 @@ npm run build
 npm start
 ```
 
-Open `http://localhost:3000` and check the squad overview in a couple of languages (`/en`, `/uk`), a player page, `/en/compare`, `/sitemap.xml`, `/robots.txt` and a share image such as `/en/opengraph-image/card`.
+Open `http://localhost:3000` and check the stats page in a couple of languages (`/en`, `/uk`), `/en/maps`, `/en/matches`, a player page, `/en/compare`, `/sitemap.xml`, `/robots.txt` and a share image such as `/en/opengraph-image/card`.
 
 `npm run test:e2e` does the same automatically against the mock FACEIT API, including accessibility and the Lighthouse budget, without spending any of your FACEIT quota.
