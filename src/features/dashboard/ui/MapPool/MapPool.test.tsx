@@ -82,4 +82,18 @@ describe("MapPool", () => {
     expect(window.location.search).toBe("");
     expect(within(table).getByRole("row", { name: /Whole squad/ })).toBeInTheDocument();
   });
+
+  it("puts players without matches in the range below the others", () => {
+    const idle = makePlayer({ nickname: "idle", matches: [] });
+    const busy = makePlayer({ nickname: "busy", matches: [makeMatch({ map: "de_nuke" })] });
+    renderWithI18n(<MapPool views={viewPlayers([idle, busy], "20", NOW)} />);
+    const table = screen.getByRole("table", { name: /Map pool/ });
+    const names = within(table)
+      .getAllByRole("rowheader")
+      .map((header) => header.textContent);
+    // Where a player's row sits in the heatmap
+    const place = (name: string) => names.findIndex((text) => text?.includes(name));
+    expect(place("busy")).toBeGreaterThanOrEqual(0);
+    expect(place("busy")).toBeLessThan(place("idle"));
+  });
 });

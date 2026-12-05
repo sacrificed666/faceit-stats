@@ -109,4 +109,22 @@ describe("RangeToolbar", () => {
       expect(screen.getAllByRole("link", { name: "Trends" })[0]).toHaveAttribute("aria-current", "location"),
     );
   });
+
+  it("marks the last section at the foot of the page, however short", async () => {
+    section("standings", -900);
+    section("trends", 500);
+    vi.spyOn(document.documentElement, "scrollHeight", "get").mockReturnValue(2000);
+    vi.spyOn(window, "scrollY", "get").mockReturnValue(2000 - window.innerHeight);
+    renderWithI18n(
+      <RangeToolbar
+        sections={[
+          { id: "standings", label: "Standings" },
+          { id: "trends", label: "Trends" },
+        ]}
+      />,
+    );
+    await waitFor(() =>
+      expect(screen.getAllByRole("link", { name: "Trends" })[0]).toHaveAttribute("aria-current", "location"),
+    );
+  });
 });

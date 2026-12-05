@@ -118,9 +118,13 @@ describe("Dashboard", () => {
   });
 
   it("warns about players that could not be loaded", () => {
-    renderDashboard([{ nickname: "ghost", reason: "not-found" }]);
-    expect(screen.getByRole("status")).toHaveTextContent("1 player could not be loaded");
+    renderDashboard([
+      { nickname: "ghost", reason: "not-found" },
+      { nickname: "flaky", reason: "error" },
+    ]);
+    expect(screen.getByRole("status")).toHaveTextContent("2 players could not be loaded");
     expect(screen.getByRole("status")).toHaveTextContent("ghost (not found on FACEIT)");
+    expect(screen.getByRole("status")).toHaveTextContent(/flaky/u);
   });
 
   it("links to the same language", () => {

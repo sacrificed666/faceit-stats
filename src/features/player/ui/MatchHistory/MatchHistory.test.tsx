@@ -60,6 +60,14 @@ describe("MatchHistory", () => {
     expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
   });
 
+  it("says the range is empty instead of blaming the filters", () => {
+    const empty = makePlayer({ nickname: "anna", matches: [] });
+    renderWithI18n(<MatchHistory view={viewPlayer(empty, "20", NOW)} squad={new Map()} mates={new Map()} />);
+    expect(screen.getByText("No matches in this range")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show the last 100 matches" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Reset filters" })).not.toBeInTheDocument();
+  });
+
   it("shows twenty matches at first and more on request", async () => {
     const user = userEvent.setup();
     const busy = makePlayer({
