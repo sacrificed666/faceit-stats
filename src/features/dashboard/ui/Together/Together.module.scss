@@ -1,158 +1,97 @@
 @use "@/shared/styles/mixins" as *;
 
-// Lineups on the left and duos on the right from lg up
-.grid {
-  display: grid;
-  gap: 1rem;
+// Party sizes on top, the duos under them
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
 
-  @include from(lg) {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: start;
-  }
+.part {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.title {
+  @include label-caps;
 }
 
 .panel {
   @include panel;
-
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  padding: 1rem;
-
-  @include from(sm) {
-    padding: 1.5rem;
-  }
-}
-
-.title {
-  color: var(--ink);
-  font-weight: 700;
-
-  @include text(base);
-}
-
-// A long name of a lineup takes a second line instead of an ellipsis
-.lineup {
-  color: var(--ink);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-
-  @include text(sm);
 }
 
 .duos {
-  display: flex;
-  flex-direction: column;
+  @include fit-grid;
 
-  > :not(:last-child) {
-    border-bottom: 1px solid var(--line);
-  }
+  gap: 0.75rem;
 }
 
+// A duo: both faces, both names, the win rate and its split, when they last played
 .duo {
+  @include panel;
+
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 1rem;
-  padding-block: 0.75rem;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.875rem;
 
-  &:first-child {
-    padding-top: 0;
-  }
-
-  &:last-child {
-    padding-bottom: 0;
+  @include from(sm) {
+    padding: 1rem;
   }
 }
 
-// The two avatars overlap
-.avatars {
+.faces {
   display: flex;
-  flex-shrink: 0;
 
-  > :not(:last-child) {
-    margin-inline-end: -0.5rem;
+  > :not(:first-child) {
+    margin-inline-start: -0.625rem;
   }
 }
 
-// Room for two names, or the numbers move to a line of their own
+// Two names that wrap as a pair rather than lose their ends
 .names {
   display: flex;
-  flex: 1;
-  min-width: min(100%, 7rem);
+  min-width: 0;
   flex-wrap: wrap;
-  align-items: center;
-  column-gap: 0.375rem;
+  align-items: baseline;
+  gap: 0 0.375rem;
+  font-weight: 700;
 
   @include text(sm);
 }
 
 .name {
-  max-width: 100%;
+  min-width: 0;
 }
 
 .and {
   color: var(--ink-muted);
 }
 
-.numbers {
+.figures {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-
-  @include text(sm);
-}
-
-.matches {
-  color: var(--ink-secondary);
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.625rem;
 }
 
 .rate {
-  width: 3.5rem;
-  color: var(--ink);
-  font-weight: 700;
-  text-align: right;
+  padding-right: 0.1em;
+  font-size: 1.5rem;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
 }
 
-// The duo's win rate as a thin bar across the row, with a line at half
-.bar {
-  position: relative;
-  flex-basis: 100%;
-  block-size: 0.25rem;
-  border-radius: 999px;
-  background-color: var(--inset);
+.record {
+  color: var(--ink-secondary);
+  font-weight: 600;
 
-  &::after {
-    content: "";
-    position: absolute;
-    inset-block: -0.125rem;
-    inset-inline-start: 50%;
-    inline-size: 1px;
-    background-color: var(--axis);
-  }
-
-  > span {
-    display: block;
-    block-size: 100%;
-    border-radius: inherit;
-  }
-}
-
-// The bar wears the data colour, as the bars by party size beside it do
-.fill {
-  background-color: var(--data);
+  @include text(xs);
 }
 
 .last {
-  display: none;
-  width: 8rem;
-  color: var(--ink-muted);
-  text-align: right;
-
-  @include text(xs);
-
-  @include from(sm) {
-    display: inline;
-  }
+  @include label-caps;
 }

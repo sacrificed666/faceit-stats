@@ -25,7 +25,7 @@ test("compares the player with the squad", async ({ page }) => {
   );
   await page.getByRole("main").getByRole("link", { name: "Compare", exact: true }).click();
   await expect(page).toHaveURL(/\/en\/compare\?a=chris/);
-  await expect(page.getByRole("combobox", { name: "First player" })).toHaveValue("chris");
+  await expect(page.getByRole("combobox", { name: "First player" })).toHaveText(/chris/);
 });
 
 test("explains missing lifetime numbers", async ({ page }) => {

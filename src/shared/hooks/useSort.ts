@@ -22,7 +22,12 @@ export const useSort = <K extends string>(initial: K, initialDirection: SortDire
     );
   };
 
-  return { sort, toggle };
+  // Sorts by a column from a list, high to low, such as a select on phones
+  const choose = (key: K): void => {
+    setSort({ key, direction: "desc" });
+  };
+
+  return { sort, toggle, choose };
 };
 
 // A comparator for a number in either direction

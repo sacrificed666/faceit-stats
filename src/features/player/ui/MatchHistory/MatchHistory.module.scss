@@ -1,51 +1,121 @@
 @use "@/shared/styles/mixins" as *;
 
-.filter {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  color: var(--ink-secondary);
-  font-weight: 600;
-
-  @include text(sm);
-}
-
+// The map filter; on phones the two filters share a row
 .select {
   width: 11rem;
+  max-width: 100%;
+
+  @include below(sm) {
+    width: auto;
+    flex: 1 1 8rem;
+  }
+}
+
+// The sort list, which phones use instead of the column headers
+.sort {
+  width: 13rem;
+  max-width: 100%;
+
+  @include below(sm) {
+    width: auto;
+    flex: 1 1 10rem;
+  }
+}
+
+.phoneOnly {
+  @include from(md) {
+    display: none;
+  }
+}
+
+// A header phones read but do not show, where the chips speak for it
+.phoneHidden {
+  @include below(md) {
+    @include visually-hidden;
+  }
 }
 
 // The kind of match reads longer, such as "Close, 3 rounds or fewer"
 .kind {
   width: 15.5rem;
   max-width: 100%;
-}
 
-// The picture of the map filter when every map is shown
-.allMaps {
-  display: inline-flex;
-  width: 2rem;
-  height: 1.25rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 5px;
-  background-color: var(--surface);
-  box-shadow: 0 0 0 1px var(--line);
-  color: var(--ink-muted);
+  @include below(sm) {
+    width: auto;
+    flex: 1 1 10rem;
+  }
 }
 
 .scroller {
   @include table-panel;
 }
 
+// Every column from md; phones keep the match, result, one metric and the link
 .table {
   width: 100%;
   min-width: 64rem;
 
   @include text(sm);
+
+  @include below(md) {
+    min-width: 0;
+  }
+}
+
+.wide {
+  @include below(md) {
+    display: none;
+  }
+}
+
+// Multi-kills under the date and K-D-A under the score, on phones only
+.folded {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+
+  @include from(md) {
+    display: none;
+  }
+}
+
+.foldedKda {
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+
+  @include text(xs);
+
+  @include from(md) {
+    display: none;
+  }
 }
 
 .head {
   border-bottom: 1px solid var(--line);
+
+  // Slimmer headers on phones, where four columns share the screen
+  th {
+    @include below(md) {
+      padding-inline: 0.375rem;
+    }
+  }
+
+  // Phones show the arrow of the sorted column only
+  th:not([aria-sort]) svg {
+    @include below(md) {
+      display: none;
+    }
+  }
+}
+
+// The match room link keeps to its icon on phones
+.link {
+  @include below(md) {
+    padding-inline: 0.25rem;
+  }
 }
 
 .th {
@@ -82,6 +152,10 @@
 
 .cell {
   padding: 0.625rem 0.75rem;
+
+  @include below(sm) {
+    padding-inline: 0.5rem;
+  }
 }
 
 .date {
@@ -96,6 +170,22 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
+
+  @include below(md) {
+    gap: 0.5rem;
+  }
+}
+
+// A smaller picture on phones, none on the narrowest, so the row fits the screen
+.thumb {
+  @include below(md) {
+    width: 2.25rem;
+    height: 1.5rem;
+  }
+
+  @media (width < 24rem) {
+    display: none;
+  }
 }
 
 .mapName {
@@ -115,10 +205,17 @@
   @include text(xs);
 }
 
+// The squad mates beside the score, under it on phones
 .result {
   display: flex;
   align-items: center;
   gap: 0.5rem;
+
+  @include below(md) {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.375rem;
+  }
 }
 
 // Squad mates in the match, overlapping
@@ -168,7 +265,20 @@
   color: var(--accent-text);
 }
 
-// How many of the range's matches the filters leave
+// How many matches show, and a way to the next page of them
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.button {
+  @include pill-outline;
+}
+
+// How many of the range's matches the filters and pages leave
 .shown {
   color: var(--ink-muted);
   font-variant-numeric: tabular-nums;

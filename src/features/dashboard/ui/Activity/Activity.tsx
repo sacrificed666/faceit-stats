@@ -2,9 +2,9 @@
 
 import { useState } from "react";
 
-import { activityFeed, type FeedEntry } from "@/features/dashboard/model/activity";
+import { activityFeed, filterFeed, type FeedEntry } from "@/features/dashboard/model/activity";
 import { mapName } from "@/features/squad/model/maps";
-import { METRICS } from "@/features/squad/model/metrics";
+import { formatMetric, METRICS } from "@/features/squad/model/metrics";
 import { members, playerById, type PlayerView } from "@/features/squad/model/squad";
 import type { Player } from "@/features/squad/model/types";
 import MapThumb from "@/features/squad/ui/MapThumb/MapThumb";
@@ -15,17 +15,22 @@ import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { cx } from "@/shared/lib/cx";
 import { faceitMatchUrl } from "@/shared/lib/urls";
+import Avatar from "@/shared/ui/Avatar/Avatar";
 import EmptyState from "@/shared/ui/EmptyState/EmptyState";
 import ExternalLink from "@/shared/ui/ExternalLink/ExternalLink";
 import Icon from "@/shared/ui/Icon/Icon";
+import Picker, { PickerGlyph } from "@/shared/ui/Picker/Picker";
 import RelativeTime from "@/shared/ui/RelativeTime/RelativeTime";
 import Section from "@/shared/ui/Section/Section";
+import SegmentedControl from "@/shared/ui/SegmentedControl/SegmentedControl";
 
 import styles from "./Activity.module.scss";
 
 const PAGE = 8;
 
 const STATS = ["rating", "kd", "adr"] as const;
+
+const ALL = "all";
 
 interface MatchRowsProps {
   entry: FeedEntry;
@@ -34,7 +39,7 @@ interface MatchRowsProps {
 
 // A match as a group of rows, one per squad member, the match cells spanning them
 const MatchRows = ({ entry, players }: MatchRowsProps) => {
-  const { t } = useI18n();
+  const { t, format } = useI18n();
   const lines = entry.sides.flatMap((side) =>
     side.players.map((feedPlayer, index) => ({ side, feedPlayer, opensSide: index === 0 })),
   );
@@ -91,7 +96,11 @@ const MatchRows = ({ entry, players }: MatchRowsProps) => {
             </td>
             {STATS.map((key) => (
               <td key={key} className={cx(styles.cell, styles.stat, styles.end, styles.wide)}>
-                <MetricValue metric={key} value={match[key]} />
+                {key === "rating" ? (
+                  <MetricValue metric={key} value={match[key]} />
+                ) : (
+                  formatMetric(format, key, match[key])
+                )}
               </td>
             ))}
             {index === 0 ? (
@@ -118,15 +127,100 @@ interface ActivityProps {
 const Activity = ({ views }: ActivityProps) => {
   const { t } = useI18n();
   const [limit, setLimit] = useState(PAGE);
+  const [playerId, setPlayerId] = useState(ALL);
+  const [map, setMap] = useState(ALL);
+  const [together, setTogether] = useState(false);
   const players = playerById(views);
   const feed = activityFeed(members(views));
-  const shown = feed.slice(0, limit);
+  const maps = [...new Set(feed.map((entry) => entry.map))].toSorted((a, b) => mapName(a).localeCompare(mapName(b)));
+  const chosenPlayer = players.get(playerId);
+  const chosenMap = maps.includes(map) ? map : ALL;
+  const filtered = filterFeed(feed, {
+    playerId: chosenPlayer ? playerId : null,
+    map: chosenMap === ALL ? null : chosenMap,
+    together,
+  });
+  const shown = filtered.slice(0, limit);
+  // Starts the list from its first page after a filter changes
+  const narrow = (apply: () => void) => {
+    apply();
+    setLimit(PAGE);
+  };
+  // Shows every match of the range again
+  const reset = () =>
+    narrow(() => {
+      setPlayerId(ALL);
+      setMap(ALL);
+      setTogether(false);
+    });
+  const kinds = [
+    { value: "all", label: t("history.all") },
+    { value: "together", label: t("activity.together") },
+  ] as const;
 
   return (
-    <Section id="activity" title={t("activity.title")} description={t("activity.description")}>
+    <Section
+      id="activity"
+      title={t("activity.title")}
+      description={t("activity.description")}
+      actions={
+        feed.length === 0 ? null : (
+          <>
+            <Picker
+              label={t("leaderboard.player")}
+              value={chosenPlayer ? playerId : ALL}
+              onChange={(next) => narrow(() => setPlayerId(next))}
+              className={styles.filter}
+              options={[
+                { value: ALL, label: t("activity.everyone"), leading: <PickerGlyph icon="users" /> },
+                ...views.map(({ player }) => ({
+                  value: player.id,
+                  label: player.nickname,
+                  leading: <Avatar src={player.avatar} name={player.nickname} size={22} />,
+                })),
+              ]}
+            />
+            <Picker
+              label={t("history.map")}
+              value={chosenMap}
+              onChange={(next) => narrow(() => setMap(next))}
+              className={styles.filter}
+              options={[
+                { value: ALL, label: t("history.allMaps"), leading: <PickerGlyph icon="map" /> },
+                ...maps.map((entry) => ({
+                  value: entry,
+                  label: mapName(entry),
+                  leading: <MapThumb map={entry} size="xs" />,
+                })),
+              ]}
+            />
+
+            <SegmentedControl
+              hideLabel
+              label={t("history.kind")}
+              options={kinds}
+              value={together ? "together" : "all"}
+              onChange={(value) => narrow(() => setTogether(value === "together"))}
+            />
+          </>
+        )
+      }
+    >
       {feed.length === 0 ? (
         <div className={styles.panel}>
           <EmptyState icon="list" title={t("empty.range")} action={<WiderRange />} />
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className={styles.panel}>
+          <EmptyState
+            icon="list"
+            title={t("history.empty")}
+            action={
+              <button type="button" onClick={reset} className={styles.button}>
+                {t("history.reset")}
+              </button>
+            }
+          />
         </div>
       ) : (
         <div className={styles.feed}>
@@ -168,9 +262,9 @@ const Activity = ({ views }: ActivityProps) => {
           </div>
           <div className={styles.more}>
             <p aria-live="polite" className={styles.shown}>
-              {t("activity.shown", { shown: shown.length, total: feed.length })}
+              {t("activity.shown", { shown: shown.length, total: filtered.length })}
             </p>
-            {shown.length < feed.length ? (
+            {shown.length < filtered.length ? (
               <button type="button" onClick={() => setLimit((current) => current + PAGE)} className={styles.button}>
                 <Icon name="chevronDown" size={16} />
                 {t("activity.more")}

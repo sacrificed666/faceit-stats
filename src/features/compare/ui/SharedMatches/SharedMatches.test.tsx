@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { makeMatch } from "@/test/factories";
@@ -24,6 +25,9 @@ const against = {
   second: makeMatch({ won: true, kills: 27 }),
 };
 
+// How many matches the table lists, without its header row
+const rows = () => within(screen.getByRole("table", { name: "Shared matches" })).getAllByRole("row").length - 1;
+
 describe("SharedMatches", () => {
   it("lists matches played together and against each other with their rooms", () => {
     renderWithI18n(<SharedMatches shared={[together, against]} firstName="anna" secondName="dana" />);
@@ -37,6 +41,18 @@ describe("SharedMatches", () => {
       "href",
       "https://www.faceit.com/en/cs2/room/1-together",
     );
+  });
+
+  it("shows ten matches at first and the next ten on request", async () => {
+    const user = userEvent.setup();
+    const many = Array.from({ length: 23 }, (_, index) => ({ ...together, id: `m${index}` }));
+    renderWithI18n(<SharedMatches shared={many} firstName="anna" secondName="dana" />);
+    expect(rows()).toBe(10);
+    expect(screen.getByText("10 of 23")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show more matches" }));
+    await user.click(screen.getByRole("button", { name: "Show more matches" }));
+    expect(rows()).toBe(23);
+    expect(screen.queryByRole("button", { name: "Show more matches" })).not.toBeInTheDocument();
   });
 
   it("says when the two never met in the range", () => {

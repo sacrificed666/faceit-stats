@@ -1,11 +1,13 @@
 import { LOCALE_INFO, type Locale } from "@/shared/i18n/locales";
 
-export type DateStyle = "date" | "short" | "datetime";
+export type DateStyle = "date" | "short" | "datetime" | "dayTime" | "monthYear";
 
 export const DATE_FORMATS: Readonly<Record<DateStyle, Intl.DateTimeFormatOptions>> = {
   date: { day: "numeric", month: "short", year: "numeric" },
   short: { day: "numeric", month: "short" },
   datetime: { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" },
+  dayTime: { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" },
+  monthYear: { month: "short", year: "2-digit" },
 };
 
 export const RELATIVE_UNITS: ReadonlyArray<readonly [Intl.RelativeTimeFormatUnit, number]> = [

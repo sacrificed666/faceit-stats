@@ -1,0 +1,12 @@
+@use "@/shared/styles/mixins" as *;
+
+.section {
+  min-width: 0;
+}
+
+// The panel grows with its neighbour in the row
+.panel {
+  @include panel;
+
+  flex: 1;
+}

@@ -6,6 +6,7 @@ describe("maps", () => {
   it("uses the official names of known maps", () => {
     expect(mapName("de_dust2")).toBe("Dust II");
     expect(mapName("de_mirage")).toBe("Mirage");
+    expect(mapName("de_cbble")).toBe("Cobblestone");
   });
 
   it("builds readable names for maps it does not know yet", () => {
@@ -18,6 +19,9 @@ describe("maps", () => {
     expect(mapKey("Dust2")).toBe("de_dust2");
     expect(mapKey("Mirage")).toBe("de_mirage");
     expect(mapKey("Poseidon")).toBe("de_poseidon");
+    // A full name finds a short key, such as Cobblestone for de_cbble
+    expect(mapKey("Cobblestone")).toBe("de_cbble");
+    expect(mapKey("Dust II")).toBe("de_dust2");
   });
 });
 

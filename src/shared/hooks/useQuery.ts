@@ -33,6 +33,8 @@ export const setSearchParams = (updates: Readonly<Record<string, string | null>>
     if (value === null) url.searchParams.delete(key);
     else url.searchParams.set(key, value);
   }
-  window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
+  // A comma may stay as it is in a query, so a shared lineup reads anna,chris
+  const search = url.search.replaceAll("%2C", ",");
+  window.history.replaceState(null, "", `${url.pathname}${search}${url.hash}`);
   for (const listener of listeners) listener();
 };

@@ -1,6 +1,20 @@
 @use "@/shared/styles/mixins" as *;
 @use "@/shared/styles/tokens";
 
+// The width of a cut shape's edge stays with that shape, so a focused card leaves its children thin
+@property --edge-width {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 1px;
+}
+
+// The edge colour of cut shapes glides, so their sides and cut corners warm together
+@property --edge {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 // Shared and light tokens by default
 :root {
   @include tokens.shared;
@@ -60,8 +74,8 @@ html {
   -webkit-tap-highlight-color: transparent;
   // A tap acts at once, with no double-tap zoom delay
   touch-action: manipulation;
-  // Focus and section jumps stop clear of the range toolbar stuck at the top
-  scroll-padding-block-start: 5rem;
+  // Focus and section jumps stop just clear of the range toolbar stuck at the top
+  scroll-padding-block-start: 5.5rem;
 }
 
 // The page background with a soft glow at the top
@@ -69,6 +83,12 @@ body {
   display: flex;
   flex-direction: column;
   min-height: 100dvh;
+
+  // Phones keep room under the page for the tab bar
+  @include below(sm) {
+    padding-bottom: calc(3.75rem + env(safe-area-inset-bottom));
+  }
+
   background-color: var(--plane);
   background-image: radial-gradient(60rem 28rem at 50% -8rem, var(--plane-glow), transparent 70%);
   background-repeat: no-repeat;
@@ -181,11 +201,6 @@ input:where([type="button"], [type="reset"], [type="submit"]),
   background-color: var(--accent-soft);
 }
 
-// Section links stop below the floating toolbar
-[id] {
-  scroll-margin-top: 5rem;
-}
-
 .visually-hidden {
   @include visually-hidden;
 }
@@ -210,6 +225,11 @@ input:where([type="button"], [type="reset"], [type="submit"]),
   &:focus-visible {
     translate: 0 0;
   }
+}
+
+// Sections render in full while the toolbar jumps, so the smooth scroll aims true
+html[data-jumping] main section {
+  content-visibility: visible;
 }
 
 // Sections fade in once the address has been applied

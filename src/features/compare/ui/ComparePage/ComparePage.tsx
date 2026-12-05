@@ -1,6 +1,6 @@
 "use client";
 
-import { pickPair, rivalry, sharedMatches } from "@/features/compare/model/compare";
+import { edges, pickPair, rivalry, sharedMatches } from "@/features/compare/model/compare";
 import { viewPlayer } from "@/features/squad/model/squad";
 import type { Player } from "@/features/squad/model/types";
 import { useRange } from "@/features/squad/model/useRange";
@@ -26,13 +26,32 @@ interface ComparePageProps {
   mapImages: Readonly<Record<string, string>>;
 }
 
-// The first share of a record as a bar with a line at half, like the duos
-const ShareBar = ({ part, whole }: { part: number; whole: number }) =>
-  whole > 0 ? (
-    <span aria-hidden="true" className={styles.track}>
-      <span className={styles.share} style={{ inlineSize: `${((part / whole) * 100).toFixed(1)}%` }} />
+// Two counts as one bar of shares, the larger or the wins in orange, like the rows
+const ShareBar = ({ first, second, wins = false }: { first: number; second: number; wins?: boolean }) => {
+  const total = first + second;
+  if (total <= 0) return null;
+  const share = (first / total) * 100;
+  return (
+    <span aria-hidden="true" className={styles.split}>
+      <span
+        className={cx(
+          styles.part,
+          styles.partFirst,
+          wins || first > second ? cx(styles.partLead, "mark") : "mark-muted",
+        )}
+        style={{ flexBasis: `${share.toFixed(1)}%` }}
+      />
+      <span
+        className={cx(
+          styles.part,
+          styles.partSecond,
+          !wins && second > first ? cx(styles.partLead, "mark") : "mark-muted",
+        )}
+        style={{ flexBasis: `${(100 - share).toFixed(1)}%` }}
+      />
     </span>
-  ) : null;
+  );
+};
 
 // Two players side by side, picked in the address so the page can be shared
 const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
@@ -73,6 +92,8 @@ const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
   const b = viewPlayer(second, range, updatedAt);
   const shared = sharedMatches(a.matches, b.matches);
   const rival = rivalry(shared);
+  const form = formRows(a, b, t, format);
+  const score = edges(form);
 
   // Picks a player; picking the other side's player swaps the two
   const choose = (slot: "a" | "b", nickname: string): void => {
@@ -114,11 +135,32 @@ const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
             />
           </div>
           <div className={styles.versus}>
-            <Contender view={a} align="start" />
-            <span aria-hidden="true" className={styles.vs}>
-              {t("compare.vs")}
-            </span>
-            <Contender view={b} align="end" />
+            <Contender view={a} align="start" lead={first.elo - second.elo} />
+            <div className={styles.score}>
+              <p className={styles.tally}>
+                <span aria-hidden="true" className={cx(styles.edge, score.first > score.second && styles.edgeLead)}>
+                  {score.first}
+                </span>
+                <span aria-hidden="true" className={styles.vs}>
+                  {t("compare.vs")}
+                </span>
+                <span aria-hidden="true" className={cx(styles.edge, score.second > score.first && styles.edgeLead)}>
+                  {score.second}
+                </span>
+                <span className="visually-hidden">
+                  {t("compare.edgesSummary", {
+                    first: first.nickname,
+                    firstCount: score.first,
+                    second: second.nickname,
+                    secondCount: score.second,
+                  })}
+                </span>
+              </p>
+              <p aria-hidden="true" className={styles.tallyLabel}>
+                {t("compare.edges")}
+              </p>
+            </div>
+            <Contender view={b} align="end" lead={second.elo - first.elo} />
           </div>
           <dl className={styles.record}>
             <div className={styles.fact}>
@@ -130,7 +172,7 @@ const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
                       record: `${rival.together.wins}-${rival.together.matches - rival.together.wins}`,
                     })
                   : t("compare.never")}
-                <ShareBar part={rival.together.wins} whole={rival.together.matches} />
+                <ShareBar first={rival.together.wins} second={rival.together.matches - rival.together.wins} wins />
               </dd>
             </div>
             <div className={cx(styles.fact, styles.factEnd)}>
@@ -144,7 +186,7 @@ const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
                       secondWins: rival.against.secondWins,
                     })
                   : t("compare.never")}
-                <ShareBar part={rival.against.firstWins} whole={rival.against.firstWins + rival.against.secondWins} />
+                <ShareBar first={rival.against.firstWins} second={rival.against.secondWins} />
               </dd>
             </div>
           </dl>
@@ -156,7 +198,7 @@ const ComparePage = ({ players, updatedAt, mapImages }: ComparePageProps) => {
               caption={t("compare.stats")}
               firstName={first.nickname}
               secondName={second.nickname}
-              rows={formRows(a, b, t, format)}
+              rows={form}
             />
           </Section>
 

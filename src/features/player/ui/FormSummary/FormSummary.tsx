@@ -5,6 +5,7 @@ import type { PlayerView } from "@/features/squad/model/squad";
 import type { LifetimeStats } from "@/features/squad/model/types";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import { FormGuide } from "@/features/squad/ui/ResultBadge/ResultBadge";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useI18n } from "@/shared/i18n/useI18n";
 import CompareScale from "@/shared/ui/CompareScale/CompareScale";
 import Delta from "@/shared/ui/Delta/Delta";
@@ -50,7 +51,7 @@ const FormSummary = ({ view, averages }: FormSummaryProps) => {
     >
       {summary.matches === 0 ? (
         <div className={styles.panel}>
-          <EmptyState title={t("form.empty")} />
+          <EmptyState title={t("form.empty")} action={<WiderRange />} />
         </div>
       ) : (
         <div className={styles.form}>

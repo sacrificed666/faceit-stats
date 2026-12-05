@@ -4,6 +4,7 @@ const MAP_NAMES: Record<string, string> = {
   de_ancient: "Ancient",
   de_anubis: "Anubis",
   de_cache: "Cache",
+  de_cbble: "Cobblestone",
   de_dust2: "Dust II",
   de_inferno: "Inferno",
   de_mirage: "Mirage",
@@ -22,10 +23,11 @@ export const mapId = (nameOrKey: string): string =>
     .replace(PREFIX, "")
     .replaceAll(/[^a-z0-9]/g, "");
 
-// The match map key for a map name from the lifetime statistics
+// The match map key for a map name from the lifetime statistics, by key or name
 export const mapKey = (nameOrKey: string): string => {
   const id = mapId(nameOrKey);
-  return Object.keys(MAP_NAMES).find((key) => mapId(key) === id) ?? `de_${id}`;
+  const known = Object.entries(MAP_NAMES).find(([key, name]) => mapId(key) === id || mapId(name) === id);
+  return known?.[0] ?? `de_${id}`;
 };
 
 // The display name of a map key

@@ -48,3 +48,12 @@ export const imageDataUrl = async (url: string | null): Promise<string | null> =
     return null;
   }
 };
+
+// Titles of share cards in slanted capitals, like the heavy italics of the pages
+export const OG_DISPLAY = {
+  fontWeight: 800,
+  letterSpacing: -2,
+  lineHeight: 1,
+  textTransform: "uppercase",
+  transform: "skewX(-10deg)",
+} as const;

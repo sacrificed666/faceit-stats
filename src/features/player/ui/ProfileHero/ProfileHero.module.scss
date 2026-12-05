@@ -72,12 +72,19 @@
 .title {
   margin-block: -0.1em -0.16em;
   padding-block: 0.1em 0.16em;
+  padding-right: 0.12em;
   color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 
   @include text("3xl");
   @include truncate;
+
+  // Shrinks with a narrow phone, so a nine-letter nickname still fits at 320 px
+  @include below(sm) {
+    font-size: clamp(1.375rem, 7.8vw, 1.875rem);
+  }
 
   @include from(sm) {
     @include text("5xl");
@@ -104,6 +111,28 @@
   color: var(--ink-muted);
 }
 
+// How the latest evening went: matches, record, rating and when it ended
+.session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  color: var(--ink-secondary);
+
+  @include text(sm);
+}
+
+.sessionLabel {
+  @include label-caps;
+
+  color: var(--accent-text);
+}
+
+.record {
+  color: var(--ink);
+  font-weight: 800;
+}
+
 // The profile links line up with the name from sm up
 .links {
   display: flex;
@@ -116,17 +145,17 @@
   }
 }
 
+// A profile link with cut corners, like every outlined button
 .button {
+  @include chamfer-surface(0.5rem, color-mix(in oklab, var(--surface) 80%, transparent), var(--line-strong));
+
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 9999px;
   padding: 0.375rem 0.75rem;
-  background-color: color-mix(in oklab, var(--surface) 80%, transparent);
   color: var(--ink);
   font-size: 0.8125rem;
-  font-weight: 600;
+  font-weight: 700;
   backdrop-filter: blur(8px);
 
   @include transition-colors;
@@ -139,7 +168,8 @@
   }
 
   @include hover {
-    border-color: var(--accent);
+    --edge: var(--accent);
+
     color: var(--accent-text);
   }
 
@@ -149,20 +179,18 @@
   }
 }
 
+// The ELO card: cut corners and an accent stripe down its left side
 .elo {
   display: flex;
   width: 100%;
   flex-direction: column;
   gap: 0.75rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
   padding: 1rem;
-  background-color: color-mix(in oklab, var(--surface) 85%, transparent);
   backdrop-filter: blur(8px);
 
-  @include from(sm) {
-    border-radius: 1rem;
-  }
+  @include chamfer-surface(0.75rem, color-mix(in oklab, var(--surface) 85%, transparent));
+
+  border-left: 0.25rem solid var(--accent);
 
   @include from(lg) {
     width: 20rem;
@@ -182,8 +210,9 @@
 
 .eloValue {
   color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 
   @include text("3xl");
 
@@ -192,8 +221,6 @@
 
 .eloLevel {
   margin-top: 0.25rem;
-  color: var(--ink-muted);
-  font-weight: 600;
 
-  @include text(xs);
+  @include label-caps;
 }

@@ -10,7 +10,11 @@ const SOURCE = `
 var d = document.documentElement, theme = null, cache = {}, relative = null;
 try { theme = localStorage.getItem(STORAGE); } catch (e) {}
 if (theme === "light" || theme === "dark") d.dataset.theme = theme;
-if (/[?&](?:range|a|b)=/.test(location.search)) d.dataset.pending = "";
+if (/[?&](?:range|a|b|lineup)=/.test(location.search)) d.dataset.pending = "";
+if (location.hash.length > 1) {
+  d.dataset.jumping = "";
+  addEventListener("load", function () { setTimeout(function () { delete d.dataset.jumping; }, 1000); });
+}
 var tag = TAGS[d.lang] || "en-GB";
 function dateFormat(style) { return cache[style] || (cache[style] = new Intl.DateTimeFormat(tag, FORMATS[style])); }
 function since(timestamp) {

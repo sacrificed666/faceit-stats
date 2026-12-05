@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { viewPlayer } from "@/features/squad/model/squad";
 import { makeMatch, makePlayer } from "@/test/factories";
+import { pick } from "@/test/picker";
 import { renderWithI18n } from "@/test/render";
 
 import MatchHistory from "./MatchHistory";
@@ -32,10 +33,10 @@ const kills = () => firstCells().map((cell) => cell?.split("-")[0]);
 describe("MatchHistory", () => {
   it("shows aces, 4K and 3K rounds as badges", () => {
     renderWithI18n(<MatchHistory view={viewPlayer(player, "20", NOW)} squad={new Map()} mates={new Map()} />);
-    expect(screen.getByText("2× Ace")).toBeInTheDocument();
-    expect(screen.getByText("1× 4K")).toBeInTheDocument();
-    expect(screen.getByText("Ace")).toBeInTheDocument();
-    expect(screen.getByText("2× 3K")).toBeInTheDocument();
+    // Phones show the badges under the date, wider screens in their own column
+    for (const badge of ["2× Ace", "1× 4K", "Ace", "2× 3K"]) {
+      expect(screen.getAllByText(badge)).toHaveLength(2);
+    }
   });
 
   it("sorts by a column in both directions", async () => {
@@ -52,11 +53,31 @@ describe("MatchHistory", () => {
     renderWithI18n(<MatchHistory view={viewPlayer(player, "20", NOW)} squad={new Map()} mates={new Map()} />);
     await user.click(screen.getByRole("radio", { name: "Losses" }));
     expect(firstCells()).toEqual(["12-15-4"]);
-    await user.selectOptions(screen.getByRole("combobox", { name: "Map" }), "de_nuke");
+    await pick(user, "Map", "Nuke");
     expect(screen.getByText("No matches match these filters")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Reset filters" }));
     expect(firstCells()).toHaveLength(3);
     expect(screen.getByRole("radio", { name: "All" })).toBeChecked();
+  });
+
+  it("shows twenty matches at first and more on request", async () => {
+    const user = userEvent.setup();
+    const busy = makePlayer({
+      nickname: "anna",
+      matches: Array.from({ length: 45 }, (_, index) =>
+        makeMatch({ id: `m${index}`, finishedAt: NOW - index * 3_600_000 }),
+      ),
+    });
+    renderWithI18n(<MatchHistory view={viewPlayer(busy, "100", NOW)} squad={new Map()} mates={new Map()} />);
+    expect(kills()).toHaveLength(20);
+    expect(screen.getByText("20 of 45")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Show more matches" }));
+    expect(kills()).toHaveLength(40);
+    await user.click(screen.getByRole("button", { name: "Show more matches" }));
+    expect(kills()).toHaveLength(45);
+    expect(screen.queryByRole("button", { name: "Show more matches" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Wins" }));
+    expect(kills().length).toBeLessThanOrEqual(20);
   });
 
   it("narrows to the kind of match: with the squad, close, overtime, multi-kills and best games", async () => {
@@ -72,20 +93,19 @@ describe("MatchHistory", () => {
     renderWithI18n(
       <MatchHistory view={viewPlayer(busy, "20", NOW)} squad={new Map()} mates={new Map([["duo", ["bohdan"]]])} />,
     );
-    const kind = screen.getByRole("combobox", { name: "Matches" });
-    await user.selectOptions(kind, "squad");
+    await pick(user, "Matches", "With the squad");
     expect(kills()).toEqual(["20"]);
     expect(screen.getByText("1 of 3")).toBeInTheDocument();
-    await user.selectOptions(kind, "solo");
+    await pick(user, "Matches", "Without the squad");
     expect(kills()).toEqual(expect.arrayContaining(["25", "9"]));
-    await user.selectOptions(kind, "close");
+    await pick(user, "Matches", "Close, 3 rounds or fewer");
     expect(kills()).toEqual(expect.arrayContaining(["20", "25"]));
-    await user.selectOptions(kind, "overtime");
+    await pick(user, "Matches", "Overtime");
     expect(kills()).toEqual(["25"]);
-    await user.selectOptions(kind, "multi");
+    await pick(user, "Matches", "With a 3K or more");
     expect(kills()).toEqual(["9"]);
-    await user.selectOptions(kind, "carried");
+    await pick(user, "Matches", "Best games, rating 1.20+");
     expect(kills()).toEqual(["20"]);
-    expect(screen.getByRole("option", { name: "Best games, rating 1.20+" })).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Matches" })).toHaveTextContent("Best games, rating 1.20+");
   });
 });

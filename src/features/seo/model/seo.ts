@@ -130,9 +130,13 @@ export const playerSchema = (player: Player, base: URL, updatedAt: number, i18n:
   };
 };
 
-// Structured data of the compare page: the page and its breadcrumbs
-export const compareSchema = (base: URL, i18n: I18n): Schema => {
-  const url = new URL(comparePath(i18n.locale), base).href;
+// Structured data of a page: the page and its breadcrumbs from the squad
+export const pageSchema = (
+  base: URL,
+  i18n: I18n,
+  page: { path: string; name: string; description: string; crumb: string },
+): Schema => {
+  const url = new URL(page.path, base).href;
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -140,8 +144,8 @@ export const compareSchema = (base: URL, i18n: I18n): Schema => {
         "@type": "WebPage",
         "@id": url,
         url,
-        name: i18n.t("compare.title"),
-        description: i18n.t("meta.compare"),
+        name: page.name,
+        description: page.description,
         inLanguage: i18n.locale,
         isPartOf: { "@id": new URL(`${homePath(i18n.locale)}#website`, base).href },
       },
@@ -154,9 +158,18 @@ export const compareSchema = (base: URL, i18n: I18n): Schema => {
             name: i18n.t("nav.squad"),
             item: new URL(homePath(i18n.locale), base).href,
           },
-          { "@type": "ListItem", position: 2, name: i18n.t("nav.compare"), item: url },
+          { "@type": "ListItem", position: 2, name: page.crumb, item: url },
         ],
       },
     ],
   };
 };
+
+// Structured data of the compare page
+export const compareSchema = (base: URL, i18n: I18n): Schema =>
+  pageSchema(base, i18n, {
+    path: comparePath(i18n.locale),
+    name: i18n.t("compare.title"),
+    description: i18n.t("meta.compare"),
+    crumb: i18n.t("nav.compare"),
+  });

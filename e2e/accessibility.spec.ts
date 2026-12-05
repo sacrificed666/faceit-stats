@@ -1,10 +1,12 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-import { clippedText, openSettings } from "./helpers";
+import { clippedText, openSettings, rangeButton } from "./helpers";
 
 const PAGES = [
   "/en",
+  "/en/maps",
+  "/uk/matches",
   "/en/players/anna",
   "/en/compare",
   "/uk",
@@ -61,6 +63,14 @@ test("keeps the settings accessible", async ({ page }) => {
   expect(await violations(page)).toEqual([]);
 });
 
+test("keeps the range panel accessible in a long language", async ({ page }) => {
+  await page.goto("/pl?range=37d");
+  await page.getByRole("button", { name: /^Zakres:/u }).click();
+  await expect(page.getByRole("dialog", { name: "Zakres" })).toBeVisible();
+  expect(await violations(page)).toEqual([]);
+  expect(await clippedText(page)).toEqual([]);
+});
+
 test("can be used with the keyboard alone", async ({ page, browserName }) => {
   await page.goto("/en");
   // Safari moves focus to links with Option+Tab
@@ -70,7 +80,15 @@ test("can be used with the keyboard alone", async ({ page, browserName }) => {
   await expect(page.locator("main")).toBeFocused();
 });
 
-for (const path of ["/en", "/nl", "/de/players/anna", "/pl/compare", "/uk/compare?a=anna&b=dana"]) {
+for (const path of [
+  "/en",
+  "/nl",
+  "/de/maps",
+  "/pl/matches",
+  "/de/players/anna",
+  "/pl/compare",
+  "/uk/compare?a=anna&b=dana",
+]) {
   test(`reflows at 320 pixels without scrolling sideways on ${path}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 720 });
     await page.goto(path);
@@ -99,11 +117,17 @@ test.describe("in forced colours mode", () => {
 
   test("keeps the chosen option and the data bars visible", async ({ page }) => {
     await page.goto("/en");
-    const toolbar = page.getByRole("group", { name: "Matches to include for each player" });
-    const chosen = await background(toolbar.locator(":checked + span"));
-    const other = await background(toolbar.locator(":not(:checked) + span").first());
+    const view = page.getByRole("group", { name: "View" });
+    expect(await background(view.locator(":checked + span"))).not.toBe(
+      await background(view.locator(":not(:checked) + span").first()),
+    );
     const canvas = await background(page.locator("body"));
-    expect(chosen).not.toBe(other);
     expect(await background(page.locator("#rankings .mark").first())).not.toBe(canvas);
+    // The range panel, which phones use for every range, marks the chosen count
+    await rangeButton(page).click();
+    const panel = page.getByRole("dialog", { name: "Range" });
+    expect(await background(panel.locator('[aria-pressed="true"]'))).not.toBe(
+      await background(panel.locator('[aria-pressed="false"]').first()),
+    );
   });
 });

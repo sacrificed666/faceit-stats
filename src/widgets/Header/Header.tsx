@@ -1,10 +1,9 @@
-import Link from "next/link";
-
 import SettingsButton from "@/features/settings/ui/SettingsButton/SettingsButton";
 import SettingsDialog from "@/features/settings/ui/SettingsDialog/SettingsDialog";
 import HeaderNav from "@/features/squad/ui/HeaderNav/HeaderNav";
 import type { I18n } from "@/shared/i18n/context";
 import { homePath } from "@/shared/lib/urls";
+import IntentLink from "@/shared/ui/IntentLink/IntentLink";
 import Logo from "@/shared/ui/Logo/Logo";
 
 import styles from "./Header.module.scss";
@@ -20,10 +19,10 @@ const Header = ({ i18n: { locale, t } }: HeaderProps) => {
     <header className={styles.header}>
       <div className={styles.bar}>
         <div className={styles.home}>
-          <Link href={homePath(locale)} aria-label={t("app.home", { app: name })} className={styles.brand}>
+          <IntentLink href={homePath(locale)} aria-label={t("app.home", { app: name })} className={styles.brand}>
             <Logo size={32} className={styles.logo} />
             <span className={styles.name}>{name}</span>
-          </Link>
+          </IntentLink>
         </div>
         <HeaderNav className={styles.nav} />
         <div className={styles.actions}>

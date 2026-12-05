@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
 
+import { rangePreset } from "./helpers";
+
 test.describe("with a Ukrainian browser", () => {
   test.use({ locale: "uk-UA" });
 
@@ -7,7 +9,7 @@ test.describe("with a Ukrainian browser", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/uk$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "uk");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Статистика скваду");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Статистика");
   });
 
   test("prefers the language chosen earlier", async ({ page, context, baseURL }) => {
@@ -25,7 +27,7 @@ test.describe("with a Czech browser", () => {
     await page.goto("/");
     await expect(page).toHaveURL(/\/cs$/);
     await expect(page.locator("html")).toHaveAttribute("lang", "cs");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Statistiky týmu");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Statistiky");
     await expect(page.getByText(/4 hráči v porovnání za posledních 20 zápasů/)).toBeVisible();
     await expect(page.getByRole("button", { name: "Nastavení" })).toBeVisible();
   });
@@ -40,7 +42,7 @@ test("keeps the filters and fixes the letter case of a nickname", async ({ page 
   await page.goto("/players/bohdan?range=50");
   await expect(page).toHaveURL(/\/en\/players\/Bohdan\?range=50$/);
   await expect(page.getByRole("heading", { level: 1, name: "Bohdan" })).toBeVisible();
-  await expect(page.getByRole("radio", { name: "Last 50 matches" })).toBeChecked();
+  await expect(rangePreset(page, "50 matches")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("answers unknown players and pages with a translated 404", async ({ page }) => {
@@ -52,5 +54,5 @@ test("answers unknown players and pages with a translated 404", async ({ page })
   expect(missing?.status()).toBe(404);
   await expect(page.locator("html")).toHaveAttribute("lang", "de");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Niemand hier");
-  await expect(page.getByRole("link", { name: "Übersicht der Gruppe" })).toHaveAttribute("href", "/de");
+  await expect(page.getByRole("link", { name: "Statistiken" })).toHaveAttribute("href", "/de");
 });

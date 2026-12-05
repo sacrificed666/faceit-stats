@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeMatch } from "@/test/factories";
 
-import { leader, pickPair, rivalry, sharedMatches } from "./compare";
+import { edges, leader, pickPair, rivalry, sharedMatches } from "./compare";
 
 describe("sharedMatches", () => {
   const together = makeMatch({ id: "together", finishedAt: 3000, won: true });
@@ -59,5 +59,20 @@ describe("pickPair", () => {
 
   it("needs at least two players", () => {
     expect(pickPair(["solo"], null, null)).toBeNull();
+  });
+});
+
+describe("edges", () => {
+  it("counts the rows each side leads, without ties, gaps or unranked rows", () => {
+    expect(
+      edges([
+        { first: 3, second: 1 },
+        { first: 1, second: 2 },
+        { first: 2, second: 2 },
+        { first: null, second: 4 },
+        { first: 9, second: 1, ranked: false },
+        { first: 5, second: 0 },
+      ]),
+    ).toEqual({ first: 2, second: 1 });
   });
 });

@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { profileData } from "@/features/player/model/profile";
 import { makeMatch, makePlayer } from "@/test/factories";
+import { pick } from "@/test/picker";
 import { renderWithI18n } from "@/test/render";
 import { sampleSquad } from "@/test/squad";
 
@@ -40,7 +41,7 @@ describe("PlayerProfile", () => {
     await user.click(screen.getByRole("radio", { name: "Wins" }));
     expect(historyRows()).toHaveLength(3);
 
-    await user.selectOptions(screen.getByRole("combobox", { name: "Map" }), "de_nuke");
+    await pick(user, "Map", "Nuke");
     expect(historyRows()).toHaveLength(1);
     expect(historyRows()[0]).toHaveTextContent("With bohdan");
   });
@@ -79,14 +80,17 @@ describe("PlayerProfile", () => {
       within(allTime)
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["109", "51%", "1.14", "84.2"]);
+    ).toEqual(["51%", "1.14", "84.2"]);
+    expect(allTime).toHaveTextContent(/^All time109 matches/u);
+    const range = within(nuke).getByRole("row", { name: /^Range/ });
+    expect(within(range).getAllByText(/below all time|above all time|level with all time/u)).toHaveLength(3);
     const mirage = within(maps).getByRole("table", { name: "Mirage: the selected range and all time" });
     const empty = within(mirage).getByRole("row", { name: /^All time/ });
     expect(
       within(empty)
         .getAllByRole("cell")
         .map((cell) => cell.textContent),
-    ).toEqual(["-", "-", "-", "-"]);
+    ).toEqual(["-", "-", "-"]);
   });
 
   it("switches the trend to another metric", async () => {

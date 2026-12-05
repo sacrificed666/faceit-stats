@@ -4,12 +4,13 @@ import { useState } from "react";
 
 import type { SquadMate } from "@/features/player/model/profile";
 import { mapName } from "@/features/squad/model/maps";
-import type { MatchMetricKey } from "@/features/squad/model/metrics";
+import { formatMetric, type MatchMetricKey } from "@/features/squad/model/metrics";
 import type { PlayerView } from "@/features/squad/model/squad";
 import type { Match } from "@/features/squad/model/types";
 import MapThumb from "@/features/squad/ui/MapThumb/MapThumb";
 import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import ResultBadge from "@/features/squad/ui/ResultBadge/ResultBadge";
+import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { compareBy, useSort } from "@/shared/hooks/useSort";
 import type { MessageKey, Translate } from "@/shared/i18n/translate";
 import { useI18n } from "@/shared/i18n/useI18n";
@@ -20,9 +21,9 @@ import EmptyState from "@/shared/ui/EmptyState/EmptyState";
 import ExternalLink from "@/shared/ui/ExternalLink/ExternalLink";
 import Icon from "@/shared/ui/Icon/Icon";
 import LocalDate from "@/shared/ui/LocalDate/LocalDate";
+import Picker, { PickerGlyph } from "@/shared/ui/Picker/Picker";
 import Section from "@/shared/ui/Section/Section";
 import SegmentedControl from "@/shared/ui/SegmentedControl/SegmentedControl";
-import Select from "@/shared/ui/Select/Select";
 import SortHeader from "@/shared/ui/SortHeader/SortHeader";
 
 import styles from "./MatchHistory.module.scss";
@@ -36,6 +37,9 @@ const BEST_RATING = 1.2;
 const REGULATION_ROUNDS = 24;
 // The widest score gap of a close match
 const CLOSE_GAP = 3;
+
+// How many matches show at first and with every press of Show more
+const PAGE = 20;
 
 const KINDS: readonly KindFilter[] = ["all", "squad", "solo", "close", "overtime", "multi", "carried"];
 
@@ -97,13 +101,24 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
   const [result, setResult] = useState<ResultFilter>("all");
   const [map, setMap] = useState("all");
   const [kind, setKind] = useState<KindFilter>("all");
+  const [limit, setLimit] = useState(PAGE);
+  // A filter starts the list from its first page again
+  const filter =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value);
+      setLimit(PAGE);
+    };
   // Shows every match of the range again
   const reset = () => {
     setResult("all");
     setMap("all");
     setKind("all");
+    setLimit(PAGE);
   };
-  const { sort, toggle } = useSort<SortKey>("date");
+  const { sort, toggle, choose } = useSort<SortKey>("date");
+  // The one metric column phones keep: the sorted one, else the rating
+  const phoneColumn: Exclude<SortKey, "date"> = sort.key === "date" ? "rating" : sort.key;
   const maps = [...new Set(view.matches.map((match) => match.map))].toSorted((a, b) =>
     mapName(a).localeCompare(mapName(b)),
   );
@@ -113,6 +128,7 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
     .filter((match) => selectedMap === "all" || match.map === selectedMap)
     .filter((match) => isKind(match, kind, (mates.get(match.id)?.length ?? 0) > 0))
     .toSorted(compareBy((match) => sortValue(match, sort.key), sort.direction));
+  const shown = rows.slice(0, limit);
   const options = RESULTS.map((entry) => ({ value: entry.value, label: t(entry.label) }));
 
   return (
@@ -122,61 +138,59 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
       description={t("history.description")}
       actions={
         <>
-          <label className={styles.filter}>
-            <span className="visually-hidden">{t("history.map")}</span>
-            <Select
-              value={selectedMap}
-              onChange={(event) => setMap(event.target.value)}
-              className={styles.select}
-              leading={
-                selectedMap === "all" ? (
-                  <span className={styles.allMaps}>
-                    <Icon name="map" size={13} />
-                  </span>
-                ) : (
-                  <MapThumb map={selectedMap} size="xs" />
-                )
-              }
-            >
-              <option value="all">{t("history.allMaps")}</option>
-              {maps.map((entry) => (
-                <option key={entry} value={entry}>
-                  {mapName(entry)}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <label className={styles.filter}>
-            <span className="visually-hidden">{t("history.kind")}</span>
-            <Select
-              value={kind}
-              onChange={(event) => setKind(KINDS.find((entry) => entry === event.target.value) ?? "all")}
-              className={styles.kind}
-              leading={
-                <span className={styles.allMaps}>
-                  <Icon name="filter" size={13} />
-                </span>
-              }
-            >
-              {KINDS.map((entry) => (
-                <option key={entry} value={entry}>
-                  {t(`history.kind.${entry}`, { rating: format.decimal(BEST_RATING, 2) })}
-                </option>
-              ))}
-            </Select>
-          </label>
+          <Picker
+            label={t("history.map")}
+            value={selectedMap}
+            onChange={filter(setMap)}
+            className={styles.select}
+            options={[
+              { value: "all", label: t("history.allMaps"), leading: <PickerGlyph icon="map" /> },
+              ...maps.map((entry) => ({
+                value: entry,
+                label: mapName(entry),
+                leading: <MapThumb map={entry} size="xs" />,
+              })),
+            ]}
+          />
+          <Picker
+            label={t("history.kind")}
+            value={kind}
+            onChange={filter(setKind)}
+            className={styles.kind}
+            options={KINDS.map((entry) => ({
+              value: entry,
+              label: t(`history.kind.${entry}`, { rating: format.decimal(BEST_RATING, 2) }),
+              leading: <PickerGlyph icon="filter" />,
+            }))}
+          />
           <SegmentedControl
             hideLabel
             label={t("history.result")}
             options={options}
             value={result}
-            onChange={setResult}
+            onChange={filter(setResult)}
+          />
+          <Picker
+            label={t("standings.sort")}
+            value={sort.key}
+            onChange={choose}
+            className={cx(styles.sort, styles.phoneOnly)}
+            options={[
+              { value: "date" as const, label: t("history.date"), leading: <PickerGlyph icon="clock" /> },
+              ...COLUMNS.map((column) => ({
+                value: column.key,
+                label: t(column.title),
+                leading: <PickerGlyph icon="filter" />,
+              })),
+            ]}
           />
         </>
       }
     >
       <div className={styles.scroller}>
-        {rows.length === 0 ? (
+        {view.matches.length === 0 ? (
+          <EmptyState icon="list" title={t("empty.range")} action={<WiderRange />} />
+        ) : rows.length === 0 ? (
           <EmptyState
             icon="list"
             title={t("history.empty")}
@@ -205,9 +219,9 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
                   className={styles.sticky}
                 />
                 <th scope="col" className={cx(styles.th, styles.start)}>
-                  {t("history.result")}
+                  <span className={styles.phoneHidden}>{t("history.result")}</span>
                 </th>
-                <th scope="col" className={cx(styles.th, styles.end)}>
+                <th scope="col" className={cx(styles.th, styles.end, styles.wide)}>
                   <abbr title={t("history.kdaName")} className={styles.abbr}>
                     {t("history.kda")}
                   </abbr>
@@ -220,9 +234,10 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
                     active={sort.key === column.key}
                     direction={sort.direction}
                     onSort={() => toggle(column.key)}
+                    className={column.key === phoneColumn ? undefined : styles.wide}
                   />
                 ))}
-                <th scope="col" className={cx(styles.th, styles.start)}>
+                <th scope="col" className={cx(styles.th, styles.start, styles.wide)}>
                   {t("history.highlights")}
                 </th>
                 <th scope="col" className={cx(styles.th, styles.end)}>
@@ -231,29 +246,50 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
               </tr>
             </thead>
             <tbody>
-              {rows.map((match) => {
+              {shown.map((match) => {
                 const team = (mates.get(match.id) ?? []).flatMap((id) => {
                   const mate = squad.get(id);
                   return mate ? [mate] : [];
                 });
                 const together =
                   team.length > 0 ? t("history.with", { names: format.list(team.map((mate) => mate.nickname)) }) : "";
+                const badges = multiKills(match, t);
+                const kda = `${match.kills}-${match.deaths}-${match.assists}`;
                 return (
                   <tr key={match.id} className={styles.row}>
                     <th scope="row" className={cx(styles.cell, styles.date)}>
                       <span className={styles.match}>
-                        <MapThumb map={match.map} />
+                        <MapThumb map={match.map} className={styles.thumb} />
                         <span className={styles.mapName}>
                           <span className={styles.name} translate="no">
                             {mapName(match.map)}
                           </span>
-                          <LocalDate timestamp={match.finishedAt} format="datetime" className={styles.time} />
+                          <LocalDate
+                            timestamp={match.finishedAt}
+                            format="datetime"
+                            className={cx(styles.time, styles.wide)}
+                          />
+                          <LocalDate
+                            timestamp={match.finishedAt}
+                            format="dayTime"
+                            className={cx(styles.time, styles.phoneOnly)}
+                          />
+                          {badges.length > 0 ? (
+                            <span className={styles.folded}>
+                              {badges.map((badge) => (
+                                <span key={badge} className={styles.multiKill}>
+                                  {badge}
+                                </span>
+                              ))}
+                            </span>
+                          ) : null}
                         </span>
                       </span>
                     </th>
                     <td className={styles.cell}>
                       <span className={styles.result}>
                         <ResultBadge won={match.won} score={`${match.teamScore}:${match.opponentScore}`} />
+                        <span className={styles.foldedKda}>{kda}</span>
                         {team.length > 0 ? (
                           <span className={styles.mates} title={together}>
                             {team.map((mate) => (
@@ -264,32 +300,39 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
                         ) : null}
                       </span>
                     </td>
-                    <td className={cx(styles.cell, styles.kda)}>{`${match.kills}-${match.deaths}-${match.assists}`}</td>
+                    <td className={cx(styles.cell, styles.kda, styles.wide)}>{kda}</td>
                     {COLUMNS.map((column) => (
                       <td
                         key={column.key}
-                        className={cx(styles.cell, styles.metric, sort.key === column.key && styles.sorted)}
+                        className={cx(
+                          styles.cell,
+                          styles.metric,
+                          sort.key === column.key && styles.sorted,
+                          column.key !== phoneColumn && styles.wide,
+                        )}
                       >
                         {column.key === "kills" ? (
                           format.integer(match.kills)
-                        ) : (
+                        ) : column.key === "rating" || column.key === sort.key ? (
                           <MetricValue metric={column.key} value={match[column.key]} digits={column.digits} />
+                        ) : (
+                          formatMetric(format, column.key, match[column.key], column.digits)
                         )}
                       </td>
                     ))}
-                    <td className={styles.cell}>
+                    <td className={cx(styles.cell, styles.wide)}>
                       <span className={styles.badges}>
                         {match.mvps > 0 ? (
                           <span className={styles.mvp}>{t("history.mvps", { count: match.mvps })}</span>
                         ) : null}
-                        {multiKills(match, t).map((badge) => (
+                        {badges.map((badge) => (
                           <span key={badge} className={styles.multiKill}>
                             {badge}
                           </span>
                         ))}
                       </span>
                     </td>
-                    <td className={cx(styles.cell, styles.end)}>
+                    <td className={cx(styles.cell, styles.end, styles.link)}>
                       <ExternalLink
                         href={faceitMatchUrl(match.id)}
                         label={t("activity.roomFor", { map: mapName(match.map) })}
@@ -303,8 +346,21 @@ const MatchHistory = ({ view, squad, mates }: MatchHistoryProps) => {
           </table>
         )}
       </div>
-      {rows.length !== view.matches.length && rows.length > 0 ? (
-        <p className={styles.shown}>{t("history.shown", { shown: rows.length, total: view.matches.length })}</p>
+      {shown.length < view.matches.length && rows.length > 0 ? (
+        <div className={styles.more}>
+          <p aria-live="polite" className={styles.shown}>
+            {t("history.shown", {
+              shown: shown.length,
+              total: shown.length < rows.length ? rows.length : view.matches.length,
+            })}
+          </p>
+          {shown.length < rows.length ? (
+            <button type="button" onClick={() => setLimit((current) => current + PAGE)} className={styles.button}>
+              <Icon name="chevronDown" size={16} />
+              {t("activity.more")}
+            </button>
+          ) : null}
+        </div>
       ) : null}
     </Section>
   );

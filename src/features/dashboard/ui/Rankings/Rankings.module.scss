@@ -20,3 +20,12 @@
 
   @include text(xs);
 }
+
+// The narrowest phones leave the medal to the place on the left, so the name fits
+.medal {
+  display: contents;
+
+  @media (width < 24rem) {
+    display: none;
+  }
+}

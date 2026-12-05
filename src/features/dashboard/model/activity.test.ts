@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { makeMatch } from "@/test/factories";
 
-import { activityFeed } from "./activity";
+import { activityFeed, filterFeed, playersIn } from "./activity";
 
 // The players on each side of every match
 const sides = (feed: ReturnType<typeof activityFeed>) =>
@@ -54,5 +54,29 @@ describe("activityFeed", () => {
   it("lists a player once when a match repeats", () => {
     const match = makeMatch({ id: "repeat" });
     expect(sides(activityFeed([{ id: "anna", matches: [match, match] }]))).toEqual([[[true, ["anna"]]]]);
+  });
+});
+
+describe("filterFeed", () => {
+  const shared = makeMatch({ id: "shared", map: "de_nuke", finishedAt: 3000 });
+  const feed = activityFeed([
+    { id: "anna", matches: [shared, makeMatch({ id: "anna-solo", map: "de_mirage", finishedAt: 2000 })] },
+    { id: "bohdan", matches: [shared, makeMatch({ id: "bohdan-solo", map: "de_nuke", finishedAt: 1000 })] },
+  ]);
+  // The match ids left by a filter
+  const ids = (filter: Parameters<typeof filterFeed>[1]) => filterFeed(feed, filter).map((entry) => entry.matchId);
+
+  it("counts the squad members of a match", () => {
+    expect(feed.map(playersIn)).toEqual([2, 1, 1]);
+  });
+
+  it("keeps every match without a filter", () => {
+    expect(ids({ playerId: null, map: null, together: false })).toEqual(["shared", "anna-solo", "bohdan-solo"]);
+  });
+
+  it("narrows to a player, a map and the matches played together", () => {
+    expect(ids({ playerId: "anna", map: null, together: false })).toEqual(["shared", "anna-solo"]);
+    expect(ids({ playerId: null, map: "de_nuke", together: false })).toEqual(["shared", "bohdan-solo"]);
+    expect(ids({ playerId: "bohdan", map: null, together: true })).toEqual(["shared"]);
   });
 });

@@ -4,7 +4,7 @@ import Skeleton from "@/shared/ui/Skeleton/Skeleton";
 
 import styles from "./loading.module.scss";
 
-// Placeholder for the squad overview while it renders
+// Placeholder for the squad page: podium and ladder, figures and the standings
 const Loading = async () => {
   const { t } = await getI18n(await currentLocale());
   return (
@@ -14,16 +14,19 @@ const Loading = async () => {
         <div className={styles.title} />
         <div className={cx(styles.line, styles.lead)} />
       </div>
-      <div className={styles.tiles}>
-        {["elo", "kd", "win", "together", "streak"].map((tile) => (
-          <div key={tile} className={cx(styles.panel, styles.tile)} />
-        ))}
+      <div className={cx(styles.panel, styles.bar)} />
+      <div className={styles.summary}>
+        <div className={styles.top}>
+          <div className={styles.podium}>
+            {["second", "first", "third"].map((step) => (
+              <div key={step} className={cx(styles.panel, styles.step, styles[step])} />
+            ))}
+          </div>
+          <div className={cx(styles.panel, styles.ladder)} />
+        </div>
+        <div className={cx(styles.panel, styles.band)} />
       </div>
-      <div className={styles.cards}>
-        {["a", "b", "c", "d", "e"].map((card) => (
-          <div key={card} className={cx(styles.panel, styles.card)} />
-        ))}
-      </div>
+      <div className={cx(styles.panel, styles.table)} />
     </Skeleton>
   );
 };

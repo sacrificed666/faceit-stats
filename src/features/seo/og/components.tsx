@@ -126,7 +126,18 @@ export const OgFrame = ({ children, kicker, name }: { children: ReactNode; kicke
     <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
       <OgLogo />
       <span style={{ fontSize: 30, fontWeight: 800, letterSpacing: -0.5 }}>{name}</span>
-      <span style={{ marginLeft: "auto", fontSize: 22, fontWeight: 600, color: OG_COLORS.muted }}>{kicker}</span>
+      <span
+        style={{
+          marginLeft: "auto",
+          fontSize: 20,
+          fontWeight: 800,
+          letterSpacing: 3,
+          textTransform: "uppercase",
+          color: OG_COLORS.accentText,
+        }}
+      >
+        {kicker}
+      </span>
     </div>
     {children}
   </div>

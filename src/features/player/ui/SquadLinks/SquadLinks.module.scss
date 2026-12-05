@@ -6,57 +6,120 @@
   gap: 1rem;
 }
 
+// Speaks like the section titles
 .title {
-  color: var(--ink);
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  @include display;
 
-  @include text(xl);
+  color: var(--ink);
+  font-size: 1.375rem;
+  line-height: 1.1;
 
   @include from(sm) {
-    @include text("2xl");
+    font-size: 1.75rem;
   }
 }
 
-.grid {
-  @include fit-grid;
-
-  gap: 0.75rem;
-}
-
-.card {
+// One panel of slim rows: two columns on phones, up to five on wide screens
+.list {
   @include panel;
 
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.125rem;
+  padding: 0.375rem;
+
+  @include from(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include from(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  @include from(xl) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.link {
   display: flex;
+  min-width: 0;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.75rem;
+  gap: 0.5rem;
+  border-radius: 0.125rem;
+  padding: 0.5rem;
 
   @include transition-colors;
 
+  // The narrowest phones give the name every pixel they can
+  @media (width < 24rem) {
+    gap: 0.375rem;
+    padding-inline: 0.375rem;
+  }
+
+  @include from(sm) {
+    gap: 0.625rem;
+    padding: 0.5rem 0.625rem;
+  }
+
   @include hover {
-    border-color: var(--line-strong);
+    background-color: var(--hover);
+  }
+
+  &:focus-visible {
+    @include focus-ring(-2px);
   }
 }
 
 .names {
   display: flex;
-  flex: 1;
   min-width: 0;
+  flex: 1;
   flex-direction: column;
 }
 
 .name {
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 700;
 
   @include truncate;
+  @include text(sm);
+
+  @media (width < 24rem) {
+    font-size: 0.8125rem;
+  }
+  @include transition-colors;
+
+  .link:hover & {
+    color: var(--accent-text);
+  }
 }
 
-.elo {
+// The place by ELO in the whole squad, then the ELO
+.meta {
+  display: flex;
+  min-width: 0;
+  gap: 0.3125rem;
   color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 
   @include text(xs);
+}
+
+.place {
+  color: var(--ink-secondary);
+  font-style: italic;
+  font-weight: 900;
+}
+
+// The level badge from sm up, where a row has room for it
+.level {
+  flex-shrink: 0;
+
+  @include below(sm) {
+    display: none;
+  }
 }
 
 .back {

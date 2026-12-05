@@ -11,7 +11,7 @@ import WiderRange from "@/features/squad/ui/WiderRange/WiderRange";
 import { useTimeZone } from "@/shared/hooks/useClient";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { fitGrid } from "@/shared/lib/fitGrid";
-import { niceScale } from "@/shared/lib/scale";
+import { robustScale } from "@/shared/lib/scale";
 import DataTable from "@/shared/ui/DataTable/DataTable";
 import Delta from "@/shared/ui/Delta/Delta";
 import EmptyState from "@/shared/ui/EmptyState/EmptyState";
@@ -35,8 +35,9 @@ const Trends = ({ views }: TrendsProps) => {
   const panels = active(views)
     .toSorted((a, b) => b.summary[metric] - a.summary[metric])
     .map((view) => ({ view, trend: trendSeries(view.matches, metric) }));
-  const scale = niceScale(
+  const scale = robustScale(
     panels.flatMap(({ trend }) => trend.perMatch),
+    [average, ...panels.flatMap(({ trend }) => trend.rolling)],
     3,
   );
   // A value formatted for the metric
@@ -47,7 +48,7 @@ const Trends = ({ views }: TrendsProps) => {
     label: t(METRICS[key].label),
     title: t(METRICS[key].name),
   }));
-  const grid = fitGrid(panels.length, { md: [2], lg: [3, 4], xl: [4, 5] });
+  const grid = fitGrid(panels.length, { base: [2], lg: [3, 4], xl: [4, 5] }, { lone: true });
   const legend = [
     { id: "match", label: t("trends.perMatch"), tone: "context" as const },
     { id: "rolling", label: rolling, tone: "data" as const },

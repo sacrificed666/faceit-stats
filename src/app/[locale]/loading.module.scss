@@ -15,7 +15,6 @@
 
 .line {
   height: 0.75rem;
-  border-radius: 9999px;
   background-color: var(--inset);
 }
 
@@ -37,7 +36,7 @@
 .title {
   width: 18rem;
   height: 3rem;
-  border-radius: 1rem;
+  border-radius: 0.25rem;
   background-color: var(--inset);
 
   @include from(sm) {
@@ -54,10 +53,71 @@
 }
 
 .tile {
-  height: 6rem;
+  height: 7rem;
 }
 
-.card {
+// The range bar across the page
+.bar {
+  height: 3rem;
+}
+
+// The answers come first, as on the page: two rows of blocks and a band between them
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.top {
+  display: grid;
+  gap: 0.875rem;
+
+  @include from(lg) {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+// Three steps standing on one line, the first raised in the middle
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.step {
+  height: 10rem;
+}
+
+.first {
+  height: 12rem;
+
+  @include from(sm) {
+    height: 15.5rem;
+  }
+}
+
+.second {
+  @include from(sm) {
+    height: 13.75rem;
+  }
+}
+
+.third {
+  @include from(sm) {
+    height: 12.5rem;
+  }
+}
+
+.ladder {
+  height: 15.5rem;
+}
+
+.band {
+  height: 7.5rem;
+}
+
+.block {
   height: 18rem;
 }
 
@@ -65,12 +125,8 @@
   height: 18rem;
 
   @include from(sm) {
-    height: 20rem;
+    height: 16rem;
   }
-}
-
-.chart {
-  height: 20rem;
 }
 
 .picker {
@@ -79,37 +135,6 @@
 
 .table {
   height: 24rem;
-}
-
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-
-  @include from(sm) {
-    gap: 1rem;
-  }
-
-  @include from(lg) {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-}
-
-.cards {
-  display: grid;
-  gap: 1rem;
-
-  @include from(sm) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @include from(lg) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @include from("2xl") {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
 }
 
 .form {
@@ -121,11 +146,7 @@
     gap: 1rem;
   }
 
-  @include from(md) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @include from(xl) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+  @include from(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }

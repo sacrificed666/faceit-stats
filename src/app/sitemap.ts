@@ -20,13 +20,15 @@ const localized = (path: string, base: URL, entry: Omit<Entry, "url" | "alternat
   );
 };
 
-// Sitemap of the overview, compare and every player page
+// Sitemap of the squad, maps, matches and compare pages and every player page
 const sitemap = async (): Promise<MetadataRoute.Sitemap> => {
   const base = siteUrl();
   const squad = await getSquad();
   const lastModified = squad.status === "ready" ? new Date(squad.updatedAt) : undefined;
   const pages = [
     ...localized("", base, { lastModified, changeFrequency: "hourly", priority: 1 }),
+    ...localized("/maps", base, { lastModified, changeFrequency: "hourly", priority: 0.9 }),
+    ...localized("/matches", base, { lastModified, changeFrequency: "hourly", priority: 0.9 }),
     ...localized("/compare", base, { lastModified, changeFrequency: "daily", priority: 0.6 }),
   ];
   if (squad.status !== "ready") return pages;

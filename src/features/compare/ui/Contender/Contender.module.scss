@@ -1,15 +1,42 @@
 @use "@/shared/styles/mixins" as *;
 
+// Head, progress and form share rows with the other side, so both line up
 .contender {
-  display: flex;
+  display: grid;
   min-width: 0;
-  flex-direction: column;
-  gap: 0.75rem;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-items: start;
+  justify-items: start;
 }
 
 .end {
-  align-items: flex-end;
-  text-align: right;
+  justify-items: end;
+  text-align: end;
+}
+
+// Avatar over the name up to lg, beside it on wide screens, mirrored on the right
+.head {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  flex-direction: column;
+  gap: 0.625rem;
+
+  .end & {
+    align-items: flex-end;
+  }
+
+  @include from(lg) {
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+
+    .end & {
+      flex-direction: row-reverse;
+      align-items: center;
+    }
+  }
 }
 
 .identity {
@@ -17,6 +44,7 @@
   min-width: 0;
   max-width: 100%;
   flex-direction: column;
+  align-items: flex-start;
   gap: 0.25rem;
 
   .end & {
@@ -24,13 +52,25 @@
   }
 }
 
+// The nickname in heavy italics, in its own case; a little smaller on the narrowest
 .name {
   max-width: 100%;
+  font-style: italic;
+  font-weight: 900;
 
-  @include text(base);
+  @include text(lg);
+
+  // The narrowest phones keep the whole name and leave out the flag
+  @media (width < 24rem) {
+    font-size: 0.9375rem;
+
+    img {
+      display: none;
+    }
+  }
 
   @include from(sm) {
-    @include text(lg);
+    @include text("2xl");
   }
 }
 
@@ -47,9 +87,11 @@
 }
 
 .eloValue {
+  padding-right: 0.1em;
   color: var(--ink);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  font-style: italic;
+  font-weight: 900;
+  letter-spacing: -0.02em;
 
   @include text(lg);
 
@@ -69,7 +111,20 @@
   @include text(xs);
 }
 
+// The ELO lead as a small slanted tag in orange
+.lead {
+  padding: 0.125rem 0.5rem;
+  background-color: rgb(var(--accent-rgb) / 0.16);
+  color: var(--accent-text);
+  font-style: italic;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+
+  @include chamfer(0.3125rem);
+  @include text(xs);
+}
+
 .progress {
   width: 100%;
-  max-width: 16rem;
+  max-width: 18rem;
 }

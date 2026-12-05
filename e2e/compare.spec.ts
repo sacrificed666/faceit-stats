@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { pick } from "./helpers";
+
 // The two players in the address of the compare page
 const pair = (page: Page) => {
   const query = new URL(page.url()).searchParams;
@@ -10,20 +12,20 @@ test("compares two players and keeps them in the address", async ({ page }) => {
   await page.goto("/en/compare");
   const first = page.getByRole("combobox", { name: "First player" });
   const second = page.getByRole("combobox", { name: "Second player" });
-  await expect(first).toHaveValue("anna");
-  await expect(second).toHaveValue("Bohdan");
+  await expect(first).toHaveText(/anna/);
+  await expect(second).toHaveText(/Bohdan/);
 
-  await second.selectOption("dana");
-  await expect(second).toHaveValue("dana");
+  await pick(page, "Second player", /^dana/);
+  await expect(second).toHaveText(/dana/);
   expect(pair(page)).toEqual([null, "dana"]);
 
   await page.getByRole("button", { name: "Swap players" }).click();
-  await expect(first).toHaveValue("dana");
+  await expect(first).toHaveText(/dana/);
   expect(pair(page)).toEqual(["dana", "anna"]);
 
   await page.reload();
-  await expect(first).toHaveValue("dana");
-  await expect(second).toHaveValue("anna");
+  await expect(first).toHaveText(/dana/);
+  await expect(second).toHaveText(/anna/);
 });
 
 test("lists the matches both players played", async ({ page }) => {

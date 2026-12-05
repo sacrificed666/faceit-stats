@@ -1,0 +1,199 @@
+@use "@/shared/styles/mixins" as *;
+
+// Who plays on top, the maps to play and to ban below
+.veto {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1rem;
+
+  @include from(sm) {
+    padding: 1.25rem;
+  }
+}
+
+.lineup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+// A floated legend lines up with the avatars instead of sitting on the edge
+.label {
+  float: left;
+
+  @include label-caps;
+}
+
+.players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+// An avatar that joins or leaves the lineup
+.player {
+  position: relative;
+  display: block;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition:
+    opacity var(--duration) var(--ease),
+    filter var(--duration) var(--ease);
+
+  @include touch-reach(0.375rem, 0.125rem);
+
+  // Under the pointer an avatar brightens a little, so it reads as a switch
+  @include hover {
+    filter: brightness(1.15);
+  }
+
+  &:focus-visible {
+    @include focus-ring;
+  }
+
+  // The system colours mark who is in the lineup
+  @media (forced-colors: active) {
+    &[aria-pressed="true"] {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}
+
+// A player in the lineup carries a small filled tick, which grey avatars need too
+.tick {
+  position: absolute;
+  right: -0.1875rem;
+  bottom: -0.1875rem;
+  display: inline-flex;
+  width: 0.875rem;
+  height: 0.875rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--surface);
+  color: var(--accent-ink);
+}
+
+// Players left out of a lineup fade to grey and come back under the pointer
+.out {
+  opacity: 0.4;
+  filter: grayscale(1);
+
+  @include hover {
+    opacity: 0.8;
+    filter: grayscale(0.4);
+  }
+}
+
+.clear {
+  @include pill-outline;
+
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+
+  @include text(xs);
+}
+
+.hint {
+  color: var(--ink-muted);
+
+  @include text(xs);
+}
+
+.plan {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 1.5rem;
+}
+
+// The name of a side next to its maps, which wrap under each other on phones
+.side {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+}
+
+// The name of a side in its own colour on a tint of it, in small capitals
+.sideLabel {
+  display: inline-flex;
+  align-self: start;
+  justify-self: start;
+  margin-block: 0.25rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0.125rem;
+  padding: 0.25rem 0.625rem;
+  background-color: color-mix(in oklab, currentColor 12%, transparent);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+
+  @include text(xs);
+
+  .play & {
+    color: var(--good);
+  }
+
+  .ban & {
+    color: var(--bad);
+  }
+}
+
+.maps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+// A chip lets its count wrap rather than stick out of a narrow screen
+.map {
+  display: inline-flex;
+  max-width: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  border-radius: 0.1875rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  background-color: var(--inset);
+  color: var(--ink);
+
+  @include text(sm);
+}
+
+.mapName {
+  font-weight: 600;
+}
+
+.rate {
+  font-style: italic;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.count {
+  color: var(--ink-muted);
+
+  @include text(xs);
+}
+
+// A narrow planner puts the name of a side above its maps
+@container (width < 20rem) {
+  .side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.note {
+  flex-basis: 100%;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+
+  @include text(xs);
+}

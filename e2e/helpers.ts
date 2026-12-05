@@ -4,6 +4,30 @@ import { expect, type Locator, type Page } from "@playwright/test";
 export const option = (page: Page, name: string | RegExp): Locator =>
   page.locator("label").filter({ has: page.getByRole("radio", { name, exact: true }) });
 
+// Opens a picker and takes one of its options, as a person would
+export const pick = async (scope: Page | Locator, picker: string | RegExp, choice: string | RegExp): Promise<void> => {
+  await scope.getByRole("combobox", { name: picker }).click();
+  const page = "page" in scope ? scope.page() : scope;
+  await page.getByRole("option", { name: choice }).click();
+};
+
+// The button of the range panel, named Range and the range in words
+export const rangeButton = (page: Page): Locator => page.getByRole("button", { name: /^Range:/u });
+
+// A listed range in the range panel in any language, such as 7 days, open or not
+export const rangePreset = (page: Page, name: string): Locator =>
+  page.locator("dialog").getByRole("button", { name, exact: true, includeHidden: true });
+
+// Takes a listed range from the panel as a person would, such as Last 7 days
+export const chooseRange = async (page: Page, name: string): Promise<void> => {
+  const [, count = "", unit = ""] = /(\d+) (\w+)$/u.exec(name) ?? [];
+  await rangeButton(page).click();
+  await page
+    .getByRole("dialog", { name: "Range" })
+    .getByRole("button", { name: `${count} ${unit}`, exact: true })
+    .click();
+};
+
 // Opens the settings dialog
 export const openSettings = async (page: Page, name = "Settings") => {
   await page.getByRole("button", { name, exact: true }).click();

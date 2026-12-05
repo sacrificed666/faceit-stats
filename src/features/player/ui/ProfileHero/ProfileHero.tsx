@@ -1,18 +1,19 @@
 "use client";
 
-import Link from "next/link";
-
 import { DEFAULT_RANGE } from "@/features/squad/model/range";
 import type { Player } from "@/features/squad/model/types";
 import { useRange } from "@/features/squad/model/useRange";
 import LevelBadge from "@/features/squad/ui/LevelBadge/LevelBadge";
 import LevelProgress from "@/features/squad/ui/LevelProgress/LevelProgress";
+import MetricValue from "@/features/squad/ui/MetricValue/MetricValue";
 import { useI18n } from "@/shared/i18n/useI18n";
 import { comparePath, faceitProfileUrl, steamProfileUrl } from "@/shared/lib/urls";
 import Avatar from "@/shared/ui/Avatar/Avatar";
 import ExternalLink from "@/shared/ui/ExternalLink/ExternalLink";
 import Flag from "@/shared/ui/Flag/Flag";
 import Icon from "@/shared/ui/Icon/Icon";
+import IntentLink from "@/shared/ui/IntentLink/IntentLink";
+import RelativeTime from "@/shared/ui/RelativeTime/RelativeTime";
 
 import styles from "./ProfileHero.module.scss";
 
@@ -21,12 +22,21 @@ export type HeroPlayer = Pick<
   "nickname" | "avatar" | "country" | "elo" | "level" | "region" | "regionRank" | "steamId"
 >;
 
-interface ProfileHeroProps {
-  player: HeroPlayer;
+export interface HeroSession {
+  matches: number;
+  wins: number;
+  losses: number;
+  rating: number;
+  end: number;
 }
 
-// Avatar, name, links and the ELO progress of a player
-const ProfileHero = ({ player }: ProfileHeroProps) => {
+interface ProfileHeroProps {
+  player: HeroPlayer;
+  session?: HeroSession | null;
+}
+
+// Avatar, name, links, the last session and the ELO progress of a player
+const ProfileHero = ({ player, session = null }: ProfileHeroProps) => {
   const { locale, t, format } = useI18n();
   const range = useRange();
   const compare = new URLSearchParams({ a: player.nickname });
@@ -60,6 +70,28 @@ const ProfileHero = ({ player }: ProfileHeroProps) => {
                   </span>
                 ) : null}
               </p>
+              {session ? (
+                <p className={styles.session}>
+                  <span className={styles.sessionLabel}>{t("session.title")}</span>
+                  <span>{t("count.matches", { count: session.matches })}</span>
+                  <span aria-hidden="true">·</span>
+                  <span className={styles.record}>
+                    <span aria-hidden="true">{`${session.wins}-${session.losses}`}</span>
+                    <span className="visually-hidden">
+                      {t("record.spoken", { wins: session.wins, losses: session.losses })}
+                    </span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {t("metric.rating")}{" "}
+                    <span className={styles.record}>
+                      <MetricValue metric="rating" value={session.rating} />
+                    </span>
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <RelativeTime timestamp={session.end} />
+                </p>
+              ) : null}
             </div>
           </div>
           <div className={styles.links}>
@@ -71,10 +103,10 @@ const ProfileHero = ({ player }: ProfileHeroProps) => {
                 {t("player.steam")}
               </ExternalLink>
             ) : null}
-            <Link href={`${comparePath(locale)}?${compare.toString()}`} className={styles.button}>
+            <IntentLink href={`${comparePath(locale)}?${compare.toString()}`} className={styles.button}>
               <Icon name="users" size={15} />
               {t("player.compare")}
-            </Link>
+            </IntentLink>
           </div>
         </div>
         <div className={styles.elo}>

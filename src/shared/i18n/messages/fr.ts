@@ -7,10 +7,12 @@ export const fr: Messages = {
   "app.tagline": "Tableau de bord de l’équipe sur FACEIT CS2",
   "app.kicker": "Counter-Strike 2 · FACEIT",
   "app.skip": "Aller au contenu",
-  "app.home": "{app}, aperçu de l’équipe",
+  "app.home": "{app}, accueil",
 
   "nav.label": "Navigation principale",
-  "nav.squad": "Équipe",
+  "nav.squad": "Statistiques",
+  "nav.maps": "Cartes",
+  "nav.matches": "Matchs",
   "nav.compare": "Comparer",
   "nav.sections": "Sections",
 
@@ -36,23 +38,37 @@ export const fr: Messages = {
   "count.matches": { one: "{count} match", other: "{count} matchs" },
   "count.wins": { one: "{count} victoire", other: "{count} victoires" },
   "count.aces": { one: "{count} ace", other: "{count} aces" },
+  "unit.wins": { one: "victoire", other: "victoires" },
+  "unit.aces": { one: "ace", other: "aces" },
   "record.spoken": "Victoires : {wins}, défaites : {losses}",
 
-  "range.legend": "Matchs pris en compte pour chaque joueur",
-  "range.last": "Derniers",
-  "range.days": "jours",
-  "range.matches": "matchs",
+  "range.byMatches": "Par matchs",
+  "range.byDays": "Par jours",
+  "range.own": "Personnalisé",
+  "range.unit.days": { one: "jour", other: "jours" },
+  "range.unit.matches": { one: "match", other: "matchs" },
+  "range.hours24": "24 heures",
+  "range.lastDay": "Dernières 24 heures",
   "range.option.days": { one: "Dernier jour", other: "{count} derniers jours" },
   "range.option.matches": { one: "Dernier match", other: "{count} derniers matchs" },
+  "range.custom.title": "Plage",
+  "range.custom.unit": "Compter en",
+  "range.custom.matches": "Matchs",
+  "range.custom.days": "Jours",
+  "range.custom.count": "Combien",
+  "range.custom.fewer": "Moins",
+  "range.custom.more": "Plus",
+  "range.custom.note.days":
+    "Seuls les {count} derniers matchs de chaque joueur comptent, quelle que soit la durée de la plage.",
 
-  "dashboard.title": "Statistiques de l’équipe",
+  "dashboard.title": "Statistiques",
   "dashboard.subtitle.matches": {
-    one: "{players} comparés sur leur dernier match : ELO et niveaux, forme, cartes, duos et records.",
-    other: "{players} comparés sur leurs {count} derniers matchs : ELO et niveaux, forme, cartes, duos et records.",
+    one: "{players} comparés sur leur dernier match : ELO et niveaux, forme, classements et tendances.",
+    other: "{players} comparés sur leurs {count} derniers matchs : ELO et niveaux, forme, classements et tendances.",
   },
   "dashboard.subtitle.days": {
-    one: "{players} comparés sur le dernier jour : ELO et niveaux, forme, cartes, duos et records.",
-    other: "{players} comparés sur les {count} derniers jours : ELO et niveaux, forme, cartes, duos et records.",
+    one: "{players} comparés sur le dernier jour : ELO et niveaux, forme, classements et tendances.",
+    other: "{players} comparés sur les {count} derniers jours : ELO et niveaux, forme, classements et tendances.",
   },
   "dashboard.updated": "Mis à jour {time}",
   "dashboard.compareCta": "Comparer deux joueurs",
@@ -63,14 +79,14 @@ export const fr: Messages = {
   "dashboard.failed.notFound": "{nickname} (introuvable sur FACEIT)",
   "dashboard.failed.error": "{nickname} (la requête a échoué)",
 
-  "section.players": "Joueurs",
   "section.activity": "Matchs",
-  "section.leaderboard": "Classement",
   "section.rankings": "Palmarès",
   "section.trends": "Tendances",
   "section.maps": "Cartes",
   "section.together": "Ensemble",
   "section.records": "Records",
+  "section.veto": "Veto",
+  "section.standings": "Classement",
   "section.form": "Forme",
   "section.trend": "Tendance",
   "section.history": "Matchs",
@@ -95,8 +111,6 @@ export const fr: Messages = {
   "overview.streakWins": { one: "victoire", other: "victoires" },
   "overview.noStreak": "Personne n’est sur une série de victoires",
 
-  "roster.title": "Joueurs",
-  "roster.description": "Triés par ELO. Ouvrez un joueur pour voir son profil, ses cartes et son historique.",
   "roster.regionRank": "Nº {rank} en {region}",
   "roster.played": "Dernier match {time}",
 
@@ -134,6 +148,9 @@ export const fr: Messages = {
   "delta.above": "{value}, au-dessus de la moyenne de l’équipe",
   "delta.below": "{value}, en dessous de la moyenne de l’équipe",
   "delta.even": "{value}, au niveau de la moyenne de l’équipe",
+  "delta.aboveAllTime": "{value}, au-dessus de la carrière",
+  "delta.belowAllTime": "{value}, en dessous de la carrière",
+  "delta.evenAllTime": "{value}, comme sur la carrière",
 
   "result.win": "Victoire",
   "result.loss": "Défaite",
@@ -150,7 +167,6 @@ export const fr: Messages = {
   "medal.2": "2e place",
   "medal.3": "3e place",
 
-  "leaderboard.title": "Classement",
   "leaderboard.description.matches": {
     one: "Moyennes sur le dernier match de chaque joueur. Choisissez une colonne pour trier ; les médailles désignent les trois premiers.",
     other:
@@ -161,6 +177,21 @@ export const fr: Messages = {
     other:
       "Moyennes sur les {count} derniers jours. Choisissez une colonne pour trier ; les médailles désignent les trois premiers.",
   },
+  "standings.title": "Classement",
+  "standings.view": "Affichage",
+  "standings.table": "Tableau",
+  "standings.cards": "Cartes",
+  "standings.sort": "Trier par",
+  "podium.title": "Les trois premiers par ELO",
+  "podium.place": "Place {place},",
+  "ladder.title": "Échelle d’ELO",
+  "ladder.average": "moyenne de l’équipe, niveau {level}",
+  "ladder.description": "Tous les joueurs sur une ligne, au-dessus des bandes de niveau",
+  "ladder.player": "{player}, {elo} ELO",
+  "ladder.place": "sur {count} dans l’équipe",
+  "session.title": "Dernière session",
+  "veto.title": "Veto",
+  "veto.description": "Choisissez qui joue pour voir les cartes à jouer et à bannir ; le pool de cartes plus bas suit.",
   "leaderboard.caption": "Classement de l’équipe, trié par {column}, {order}",
   "leaderboard.highestFirst": "du plus haut au plus bas",
   "leaderboard.lowestFirst": "du plus bas au plus haut",
@@ -216,6 +247,18 @@ export const fr: Messages = {
   "maps.cell": "{player} sur {map} : {value}, {matches}",
   "maps.caption":
     "Cartes : {metric} pour chaque joueur et chaque carte. Chaque case indique aussi le nombre de matchs.",
+  "maps.lineup": "Composition",
+  "maps.lineup.hint": "Choisissez qui joue pour préparer le veto",
+  "maps.lineup.clear": "Toute l’équipe",
+  "maps.lineup.active": "Les lignes suivent la composition choisie dans le veto",
+  "maps.lineup.row": { one: "Composition de {count}", other: "Composition de {count}" },
+  "maps.veto.play": "Jouer",
+  "maps.veto.ban": "Bannir d’abord",
+  "maps.veto.note": "Classé par taux de victoire, les petits échantillons ramenés vers l’équilibre.",
+  "maps.veto.none": {
+    one: "Un veto demande deux cartes avec au moins {count} match chacune.",
+    other: "Un veto demande deux cartes avec au moins {count} matchs chacune.",
+  },
 
   "together.title": "Jouer ensemble",
   "together.description":
@@ -237,6 +280,7 @@ export const fr: Messages = {
     "Les matchs les plus récents de l’équipe, du plus récent au plus ancien. Un match joué ensemble n’apparaît qu’une fois, avec tous ceux qui l’ont joué.",
   "activity.squadVsSquad": "Équipe contre équipe",
   "activity.together": "Ensemble",
+  "activity.everyone": "Tout le monde",
   "activity.more": "Afficher plus de matchs",
   "activity.shown": "{shown} sur {total} affichés",
   "activity.roomFor": "Salle du match sur {map}",
@@ -361,8 +405,14 @@ export const fr: Messages = {
   "lifetime.noData": "Aucune donnée",
 
   "squadLinks.title": "Le reste de l’équipe",
-  "squadLinks.back": "Retour à l’aperçu de l’équipe",
+  "squadLinks.back": "Retour aux statistiques",
 
+  "mapsPage.title": "Cartes",
+  "mapsPage.lead":
+    "Le veto pour toute composition et les résultats de chaque joueur sur chaque carte, sur la plage choisie.",
+  "matchesPage.title": "Matchs",
+  "matchesPage.lead":
+    "Les meilleurs matchs, les derniers matchs et les compositions qui jouent ensemble, sur la plage choisie.",
   "compare.title": "Comparer des joueurs",
   "compare.description":
     "Deux membres de l’équipe côte à côte : forme, chiffres de carrière, cartes et chaque match joué ensemble ou l’un contre l’autre.",
@@ -376,6 +426,9 @@ export const fr: Messages = {
   "compare.against": "L’un contre l’autre",
   "compare.togetherSummary": { one: "{count} match, {record}", other: "{count} matchs, {record}" },
   "compare.againstSummary": "{first} {firstWins}, {second} {secondWins}",
+  "compare.edges": "Avantages en forme",
+  "compare.edgesSummary": "Avantages en forme : {first} {firstCount}, {second} {secondCount}",
+  "compare.eloAhead": "{count} d’ELO de plus",
   "compare.never": "Jamais",
   "compare.stats": "Forme",
   "compare.statsDescription":
@@ -416,17 +469,19 @@ export const fr: Messages = {
   "notFound.title": "Personne ici",
   "notFound.body":
     "Cette page n’existe pas, ou ce joueur ne fait pas partie de l’équipe. Les membres sont définis par le paramètre {variable}.",
-  "notFound.home": "Aperçu de l’équipe",
+  "notFound.home": "Statistiques",
 
   "error.title": "Un problème est survenu",
   "error.body":
     "Les statistiques ne peuvent pas être affichées pour le moment. Réessayez dans un instant ; si le problème persiste, la FACEIT Data API est peut-être indisponible.",
   "error.reference": "Référence de l’erreur : {digest}",
   "error.retry": "Réessayer",
-  "error.home": "Aperçu de l’équipe",
+  "error.home": "Statistiques",
 
   "loading.squad": "Chargement des statistiques de l’équipe",
   "loading.player": "Chargement du joueur",
+  "loading.maps": "Chargement des cartes",
+  "loading.matches": "Chargement des matchs",
   "loading.compare": "Chargement de la comparaison",
 
   "meta.player": {

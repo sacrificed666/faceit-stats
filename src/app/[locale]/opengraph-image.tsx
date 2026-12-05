@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-import { imageDataUrl, OG_COLORS, OG_FONTS, OG_SIZE } from "@/features/seo/og/assets";
+import { imageDataUrl, OG_COLORS, OG_DISPLAY, OG_FONTS, OG_SIZE } from "@/features/seo/og/assets";
 import { OgAvatar, OgFrame, OgLevel } from "@/features/seo/og/components";
 import { getSquad } from "@/features/squad/api/loader";
 import { isLocale, LOCALES, DEFAULT_LOCALE } from "@/shared/i18n/locales";
@@ -31,7 +31,7 @@ const Image = async ({ params }: { params: Promise<{ locale: string }> }) => {
   return new ImageResponse(
     <OgFrame kicker={t("og.kicker")} name={t("app.name")}>
       <div style={{ display: "flex", flexDirection: "column", marginTop: 56, gap: 12 }}>
-        <span style={{ fontSize: 96, fontWeight: 800, letterSpacing: -3, lineHeight: 1 }}>{t("dashboard.title")}</span>
+        <span style={{ ...OG_DISPLAY, fontSize: 96 }}>{t("dashboard.title")}</span>
         <span style={{ fontSize: 30, fontWeight: 600, color: OG_COLORS.secondary }}>
           {players.length > 0
             ? t("og.subtitle", {
@@ -52,9 +52,10 @@ const Image = async ({ params }: { params: Promise<{ locale: string }> }) => {
               gap: 12,
               width: 196,
               padding: "20px 12px",
-              borderRadius: 24,
+              borderRadius: 4,
               background: OG_COLORS.surface,
               border: `1px solid ${OG_COLORS.line}`,
+              borderLeft: `6px solid ${index === 0 ? OG_COLORS.accent : OG_COLORS.line}`,
             }}
           >
             <OgAvatar src={avatars[index] ?? null} name={player.nickname} size={88} />

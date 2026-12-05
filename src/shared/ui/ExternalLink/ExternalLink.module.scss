@@ -12,7 +12,7 @@
 .icon {
   @include touch-reach(0.5625rem, 0.5625rem);
 
-  border-radius: 9999px;
+  border-radius: 0.1875rem;
   padding: 0.375rem;
   color: var(--ink-muted);
 

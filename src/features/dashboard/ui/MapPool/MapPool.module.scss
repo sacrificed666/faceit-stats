@@ -17,16 +17,39 @@
   }
 }
 
+// The note that the rows follow the lineup of the veto, with a way back
+.lineup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 0.5rem 0;
+  color: var(--ink-secondary);
+  font-weight: 600;
+
+  @include text(sm);
+}
+
+.clear {
+  @include pill-outline;
+
+  padding: 0.3125rem 0.75rem;
+
+  @include text(xs);
+}
+
 .scroller {
   @include scroll-edges;
   @include scrollbar-thin;
 
   position: relative;
   overflow-x: auto;
-  border-radius: 1rem;
+  overflow-y: hidden;
+  border-radius: 0.25rem;
 
   @include from(sm) {
-    border-radius: 0.75rem;
+    border-radius: 0.25rem;
   }
 }
 
@@ -76,7 +99,7 @@
 }
 
 .empty {
-  border-radius: 0.5rem;
+  border-radius: 0.1875rem;
   padding: 0.5rem 0.25rem;
   color: var(--ink-muted);
   text-align: center;
@@ -84,7 +107,7 @@
 
 // The colour mixes from the middle towards the pole of the value by its strength
 .heat {
-  border-radius: 0.5rem;
+  border-radius: 0.1875rem;
   padding: 0.375rem 0.25rem;
   background-color: color-mix(in oklab, var(--div-middle), var(--heat-pole) calc(var(--heat) * 100%));
   text-align: center;
@@ -132,5 +155,23 @@
 
   @media (forced-colors: active) {
     forced-color-adjust: none;
+  }
+}
+
+// Under a mouse a cell takes an accent edge, and its player and map light up
+@include can-hover {
+  .heat:hover {
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+
+  .table tr:has(td:hover) th,
+  .table tr:has(td:hover) th a {
+    color: var(--accent-text);
+  }
+
+  @for $column from 0 through 15 {
+    .table:has([data-column="#{$column}"]:hover) .mapHead[data-column="#{$column}"] {
+      color: var(--accent-text);
+    }
   }
 }
